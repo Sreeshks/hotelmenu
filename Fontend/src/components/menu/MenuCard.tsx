@@ -140,11 +140,6 @@ export function MenuCard({ item, currency, onClick, reviewsEnabled = true }: Men
             {item.name}
           </h3>
 
-          {/* Short description */}
-          <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed min-h-[32px]">
-            {item.short_description || item.description || "Masterfully prepared with select seasonal ingredients."}
-          </p>
-
           {/* Combo item count preview */}
           {comboList.length > 0 && (
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-200/70 w-fit">
