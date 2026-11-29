@@ -54,7 +54,7 @@ export function MenuCard({ item, currency, onClick, reviewsEnabled = true }: Men
     >
       <div>
         {/* Photo Container */}
-        <div className="relative aspect-[16/11] sm:aspect-[4/3] w-full bg-stone-100 overflow-hidden">
+        <div className="relative aspect-square sm:aspect-[4/3] w-full bg-stone-100 overflow-hidden">
           {!imgError ? (
             <Image
               src={resolveImageUrl(item.image_url)}
