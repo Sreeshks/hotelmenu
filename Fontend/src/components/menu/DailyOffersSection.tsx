@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import { Flame, Plus, Minus } from "lucide-react";
+import { Flame, Plus, Minus, GalleryHorizontal, Rows3 } from "lucide-react";
 import { MenuItem } from "@/types";
 import { resolveImageUrl, formatPrice } from "@/lib/utils";
 import { useCart } from "@/components/cart/CartContext";
@@ -86,19 +86,26 @@ export function DailyOffersSection({
           aria-label="Special offers layout"
           className="inline-flex shrink-0 rounded-full border border-stone-200 bg-white p-0.5 shadow-2xs text-[11px] font-bold"
         >
-          {(["horizontal", "vertical"] as const).map((mode) => (
+          {(
+            [
+              { mode: "horizontal", Icon: GalleryHorizontal },
+              { mode: "vertical", Icon: Rows3 },
+            ] as const
+          ).map(({ mode, Icon }) => (
             <button
               key={mode}
               type="button"
               onClick={() => setLayout(mode)}
+              aria-label={`${mode} layout`}
               aria-pressed={layout === mode}
-              className={`px-2.5 py-1 rounded-full capitalize transition-all ${
+              title={`${mode.charAt(0).toUpperCase() + mode.slice(1)} layout`}
+              className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
                 layout === mode
                   ? "bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-xs"
                   : "text-stone-500 hover:text-brand-950"
               }`}
             >
-              {mode}
+              <Icon className="w-3.5 h-3.5" />
             </button>
           ))}
         </div>
