@@ -120,7 +120,7 @@ export function CategoryHorizontalRow({
                 {category.name}
               </h3>
             )}
-            <span className="text-[11px] font-bold text-gold-700 bg-gold-50 border border-gold-200/60 px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+            <span className="hidden sm:inline-block text-[11px] font-bold text-gold-700 bg-gold-50 border border-gold-200/60 px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
               {items.length} {items.length === 1 ? "dish" : "dishes"}
             </span>
           </div>
@@ -148,7 +148,7 @@ export function CategoryHorizontalRow({
             </span>
           ) : null}
 
-          <div className="flex items-center gap-1.5">
+          <div className="hidden sm:flex items-center gap-1.5">
             <button
               onClick={handlePrev}
               disabled={!canScrollLeft}
@@ -175,7 +175,7 @@ export function CategoryHorizontalRow({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth max-w-full"
+        className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory no-scrollbar -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 scroll-smooth max-w-full"
       >
         {items.map((item) => (
           <div
