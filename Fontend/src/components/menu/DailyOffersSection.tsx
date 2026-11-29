@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import { Flame, Plus, Minus } from "lucide-react";
 import { MenuItem } from "@/types";
@@ -30,6 +30,7 @@ export function DailyOffersSection({
   }, [initialDay]);
 
   const { addToCart, updateQuantity, getItemQuantity, config } = useCart();
+  const [layout, setLayout] = useState<"horizontal" | "vertical">("horizontal");
 
   // Filter items specifically for today only
   const displayedItems = useMemo(() => {
@@ -64,22 +65,53 @@ export function DailyOffersSection({
   return (
     <section className="space-y-4">
       {/* Section Header - Only Today Special on the left */}
-      <div className="flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 text-white flex items-center justify-center shadow-md animate-pulse shrink-0">
-          <Flame className="w-4 h-4 fill-white" />
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-rose-600 text-white flex items-center justify-center shadow-md animate-pulse shrink-0">
+            <Flame className="w-4 h-4 fill-white" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-brand-950 truncate">
+              Today ({currentDay}) Special
+            </h2>
+            <p className="text-xs text-stone-500 truncate">
+              Exclusive specials available for {currentDay}
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-bold text-brand-950">
-            Today ({currentDay}) Special
-          </h2>
-          <p className="text-xs text-stone-500">
-            Exclusive specials available for {currentDay}
-          </p>
+
+        {/* Layout filter: Horizontal (default) / Vertical */}
+        <div
+          role="group"
+          aria-label="Special offers layout"
+          className="inline-flex shrink-0 rounded-full border border-stone-200 bg-white p-0.5 shadow-2xs text-[11px] font-bold"
+        >
+          {(["horizontal", "vertical"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => setLayout(mode)}
+              aria-pressed={layout === mode}
+              className={`px-2.5 py-1 rounded-full capitalize transition-all ${
+                layout === mode
+                  ? "bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-xs"
+                  : "text-stone-500 hover:text-brand-950"
+              }`}
+            >
+              {mode}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Offers Horizontal Cards Reel / Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Offers: horizontal scroll reel (default) or vertical grid */}
+      <div
+        className={
+          layout === "horizontal"
+            ? "flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar"
+            : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        }
+      >
         {displayedItems.map((item) => {
           const hasDiscount = Boolean(item.original_price && item.original_price > item.price);
           const discountPercent = hasDiscount
@@ -91,7 +123,9 @@ export function DailyOffersSection({
             <div
               key={item.id}
               onClick={() => onItemClick(item)}
-              className="bg-white rounded-3xl border border-amber-200/80 hover:border-gold-500 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between group relative"
+              className={`bg-white rounded-3xl border border-amber-200/80 hover:border-gold-500 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between group relative ${
+                layout === "horizontal" ? "snap-start shrink-0 w-[270px] sm:w-[300px]" : ""
+              }`}
             >
               {/* Offer Ribbon Banner */}
               <div className="bg-gradient-to-r from-amber-500 via-rose-500 to-rose-600 px-3.5 py-1 text-white text-[10px] font-extrabold uppercase tracking-wider flex items-center justify-between">
