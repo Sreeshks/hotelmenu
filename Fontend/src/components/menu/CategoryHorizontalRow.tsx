@@ -100,23 +100,23 @@ export function CategoryHorizontalRow({
   if (!items || items.length === 0) return null;
 
   return (
-    <section id={category.id ? `category-${category.id}` : undefined} className="space-y-4 max-w-full overflow-hidden scroll-mt-24">
+    <section id={category.id ? `category-${category.id}` : undefined} className="space-y-2.5 sm:space-y-4 max-w-full overflow-hidden scroll-mt-24">
       {/* Category Header with Title & Pagination Controls */}
-      <div className="flex items-end justify-between border-b border-stone-200/70 pb-3 gap-3">
+      <div className="flex items-end justify-between border-b border-stone-200/70 pb-2 sm:pb-3 gap-3">
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-gold-500 font-serif text-xs">✦</span>
             {qrToken && category.id ? (
               <Link
                 href={`/menu/${qrToken}/category/${category.id}`}
-                className="font-serif text-xl sm:text-2xl font-bold text-brand-950 hover:text-gold-600 transition-colors truncate group flex items-center gap-1.5"
+                className="font-serif text-base sm:text-2xl font-bold text-brand-950 hover:text-gold-600 transition-colors truncate group flex items-center gap-1.5"
                 title={`View all ${category.name} dishes`}
               >
                 <span>{category.name}</span>
                 <ChevronRight className="w-4 h-4 text-stone-400 group-hover:text-gold-600 group-hover:translate-x-0.5 transition-all shrink-0" />
               </Link>
             ) : (
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-brand-950 truncate">
+              <h3 className="font-serif text-base sm:text-2xl font-bold text-brand-950 truncate">
                 {category.name}
               </h3>
             )}
@@ -175,7 +175,7 @@ export function CategoryHorizontalRow({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory no-scrollbar -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 scroll-smooth max-w-full"
+        className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-1 sm:pb-3 pt-1 snap-x snap-mandatory no-scrollbar -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0 scroll-smooth max-w-full"
       >
         {items.map((item) => (
           <div
@@ -197,7 +197,7 @@ export function CategoryHorizontalRow({
 
       {/* Pagination Footer: Dots or Progress Bar & Mobile Swipe Prompt */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between pt-0.5 px-1 max-w-full overflow-hidden gap-2">
+        <div className="flex items-center justify-between pt-0 sm:pt-0.5 px-1 max-w-full overflow-hidden gap-2">
           {totalPages <= 6 ? (
             /* Interactive Pagination Dots (for small sets: <= 6 pages) */
             <div className="flex items-center gap-1.5 shrink-0">
