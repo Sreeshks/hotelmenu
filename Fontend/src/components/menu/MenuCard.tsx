@@ -12,9 +12,11 @@ interface MenuCardProps {
   currency?: string;
   onClick: (item: MenuItem) => void;
   reviewsEnabled?: boolean;
+  /** Compact square card: photo + name + price/add only */
+  compact?: boolean;
 }
 
-export function MenuCard({ item, currency, onClick, reviewsEnabled = true }: MenuCardProps) {
+export function MenuCard({ item, currency, onClick, reviewsEnabled = true, compact = false }: MenuCardProps) {
   const [imgError, setImgError] = React.useState(false);
   const { addToCart, updateQuantity, getItemQuantity, config } = useCart();
   const cartQty = getItemQuantity(item.id);
@@ -50,11 +52,17 @@ export function MenuCard({ item, currency, onClick, reviewsEnabled = true }: Men
   return (
     <div
       onClick={() => onClick(item)}
-      className="bg-white rounded-3xl border border-stone-200/80 shadow-card hover:shadow-cardHover hover:border-gold-400/50 hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
+      className={`bg-white rounded-3xl border border-stone-200/80 shadow-card hover:shadow-cardHover hover:border-gold-400/50 hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between group active:scale-[0.99] ${
+        compact ? "h-full" : ""
+      }`}
     >
-      <div>
+      <div className={compact ? "flex flex-col flex-1 min-h-0" : undefined}>
         {/* Photo Container */}
-        <div className="relative aspect-square sm:aspect-[4/3] w-full bg-stone-100 overflow-hidden">
+        <div
+          className={`relative w-full bg-stone-100 overflow-hidden ${
+            compact ? "flex-1 min-h-0" : "aspect-square sm:aspect-[4/3]"
+          }`}
+        >
           {!imgError ? (
             <Image
               src={resolveImageUrl(item.image_url)}
@@ -121,6 +129,13 @@ export function MenuCard({ item, currency, onClick, reviewsEnabled = true }: Men
         </div>
 
         {/* Card Body */}
+        {compact ? (
+          <div className="px-2.5 pt-2">
+            <h3 className="font-serif text-sm font-bold text-brand-950 line-clamp-1">
+              {item.name}
+            </h3>
+          </div>
+        ) : (
         <div className="p-4 sm:p-5 space-y-2">
           {/* Top row: Category tag + Prep time */}
           <div className="flex items-center justify-between text-[11px] text-text-muted">
@@ -165,11 +180,18 @@ export function MenuCard({ item, currency, onClick, reviewsEnabled = true }: Men
             ))}
           </div>
         </div>
+        )}
       </div>
 
       {/* Card Footer: Rating & Price */}
-      <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-2.5 flex items-center justify-between border-t border-stone-100">
-        <div className="flex items-center gap-1">
+      <div
+        className={
+          compact
+            ? "px-2.5 pb-2.5 pt-2 flex items-center justify-between gap-1 border-t border-stone-100"
+            : "px-4 sm:px-5 pb-4 sm:pb-5 pt-2.5 flex items-center justify-between border-t border-stone-100"
+        }
+      >
+        <div className={compact ? "hidden" : "flex items-center gap-1"}>
           {reviewsEnabled ? (
             <>
               <Star className="w-3.5 h-3.5 fill-gold-500 text-gold-500" />
@@ -197,7 +219,7 @@ export function MenuCard({ item, currency, onClick, reviewsEnabled = true }: Men
                 {formatPrice(item.original_price!, currency)}
               </span>
             )}
-            <span className="font-serif text-lg font-bold text-brand-950 leading-tight">
+            <span className={`font-serif font-bold text-brand-950 leading-tight whitespace-nowrap ${compact ? "text-sm" : "text-lg"}`}>
               {formatPrice(item.price, currency)}
             </span>
           </div>

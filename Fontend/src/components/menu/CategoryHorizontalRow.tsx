@@ -180,7 +180,7 @@ export function CategoryHorizontalRow({
         {items.map((item) => (
           <div
             key={item.id}
-            className="snap-start w-[165px] sm:w-[285px] md:w-[300px] shrink-0 flex"
+            className="snap-start w-[165px] aspect-square sm:w-[285px] sm:aspect-[4/3] md:w-[300px] shrink-0 flex"
           >
             <div className="w-full flex">
               <MenuCard
@@ -188,6 +188,7 @@ export function CategoryHorizontalRow({
                 currency={currency}
                 onClick={onSelectItem}
                 reviewsEnabled={reviewsEnabled}
+                compact
               />
             </div>
           </div>
