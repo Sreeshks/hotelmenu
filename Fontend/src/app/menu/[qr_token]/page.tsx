@@ -412,7 +412,8 @@ export default function CustomerMenuPage() {
               banners={banners}
               onSelectCategory={(catId) => {
                 if (catId !== null && qrToken) {
-                  router.push(`/menu/${qrToken}/category/${catId}`);
+                  // Full page navigation: client-side router transition was not committing
+                  window.location.href = `/menu/${qrToken}/category/${catId}`;
                 } else {
                   handleSelectCategory(catId);
                 }
