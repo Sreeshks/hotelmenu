@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { Star, Flame, Award, ChevronRight, Gift } from "lucide-react";
 import { MenuItem } from "@/types";
-import { resolveImageUrl, formatPrice } from "@/lib/utils";
+import { resolveImageUrl, formatPrice, unavailableLabel } from "@/lib/utils";
 
 interface PopularDishesProps {
   items: MenuItem[];
@@ -107,7 +107,7 @@ export function PopularDishes({
                   {!item.is_available && (
                     <div className="absolute inset-0 bg-stone-950/70 backdrop-blur-[2px] flex items-center justify-center z-20">
                       <span className="px-3 py-1 rounded-full bg-stone-800 text-gold-300 font-bold text-xs uppercase tracking-wider border border-gold-400/40 shadow-md">
-                        Sold Out Today
+                        {unavailableLabel(item)}
                       </span>
                     </div>
                   )}

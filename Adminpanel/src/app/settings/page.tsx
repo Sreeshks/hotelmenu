@@ -42,6 +42,7 @@ import { locationService } from "@/services/locations";
 import { settingsApiService } from "@/services/settings";
 import { uploadService } from "@/services/upload";
 import { ClearDataModal } from "@/components/common/ClearDataModal";
+import { OpeningHoursCard } from "@/components/settings/OpeningHoursCard";
 import { resolveImageUrl } from "@/lib/utils";
 
 
@@ -599,6 +600,9 @@ export default function SettingsPage() {
             </div>
           </div>
         </div>
+
+        {/* Automatic Opening Hours */}
+        <OpeningHoursCard />
 
         {/* Restaurant Profile Form */}
         <form onSubmit={handleSaveProfile} className="bg-white dark:bg-[#121815] rounded-3xl border border-stone-200/80 dark:border-stone-800/80 p-6 shadow-sm space-y-6 transition-colors">

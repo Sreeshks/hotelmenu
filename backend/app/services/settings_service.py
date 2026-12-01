@@ -28,6 +28,11 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "primary_color": "#800020",
     "secondary_color": "#D4AF37",
     "accent_color": "#5B0618",
+    # Automatic open/close: when enabled, every dish is unavailable outside
+    # opening_hours, and dishes with their own available_slots only show in those windows.
+    "auto_schedule_enabled": False,
+    "timezone": "Asia/Muscat",
+    "opening_hours": [{"start": "08:00", "end": "00:00"}],
 }
 
 

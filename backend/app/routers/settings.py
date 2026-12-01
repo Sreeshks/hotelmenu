@@ -1,5 +1,5 @@
-from typing import Optional, Dict, Any
-from fastapi import APIRouter, Depends
+from typing import Optional, Dict, Any, List
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.core.database import get_db
@@ -7,6 +7,7 @@ from app.core.security import get_current_admin
 from app.models.admin import Admin
 from app.schemas.common import ApiResponse
 from app.services.settings_service import settings_service
+from app.schemas.menu_item import TimeSlot
 from app.services.realtime_service import manager
 
 public_router = APIRouter(prefix="/settings", tags=["Settings"])
@@ -30,6 +31,9 @@ class SettingsUpdateRequest(BaseModel):
     primary_color: Optional[str] = None
     secondary_color: Optional[str] = None
     accent_color: Optional[str] = None
+    auto_schedule_enabled: Optional[bool] = None
+    timezone: Optional[str] = None
+    opening_hours: Optional[List[TimeSlot]] = None
 
 
 @public_router.get(
@@ -66,6 +70,13 @@ async def update_admin_settings(
     current_admin: Admin = Depends(get_current_admin),
 ):
     updates = payload.model_dump(exclude_unset=True)
+    if "timezone" in updates and updates["timezone"]:
+        try:
+            from zoneinfo import ZoneInfo
+
+            ZoneInfo(updates["timezone"])
+        except Exception:
+            raise HTTPException(status_code=422, detail=f"Unknown timezone: {updates['timezone']}")
     updated = settings_service.update_settings(updates)
     manager.increment_menu_version(db)
     try:

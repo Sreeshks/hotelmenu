@@ -58,5 +58,9 @@ class CustomerLocationInfo(BaseModel):
     primary_color: Optional[str] = "#800020"
     secondary_color: Optional[str] = "#D4AF37"
     accent_color: Optional[str] = "#5B0618"
+    # Auto open/close by opening hours
+    auto_schedule_enabled: bool = False
+    is_open_now: bool = True
+    opens_at: Optional[str] = None  # "HH:MM" next opening time when closed
 
     model_config = ConfigDict(from_attributes=True)

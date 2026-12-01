@@ -14,6 +14,10 @@ export interface CustomerLocationInfo {
   primary_color?: string | null;
   secondary_color?: string | null;
   accent_color?: string | null;
+  /** Automatic opening hours (admin Settings) */
+  auto_schedule_enabled?: boolean;
+  is_open_now?: boolean;
+  opens_at?: string | null; // "HH:MM"
 }
 
 
@@ -40,6 +44,9 @@ export interface ComboItemDetail {
 }
 
 export interface MenuItem {
+  /** Set when the dish is off because of timing: "closed" | "outside_hours" */
+  schedule_status?: string | null;
+  available_from?: string | null; // "HH:MM" next time it becomes available
   id: number;
   category_id: number;
   name: string;

@@ -25,7 +25,8 @@ import {
   Flame,
 } from "lucide-react";
 import Link from "next/link";
-import { MenuItem, MenuItemInput, ComboItemDetail } from "@/types";
+import { MenuItem, MenuItemInput, ComboItemDetail, TimeSlot } from "@/types";
+import { TimeSlotsEditor } from "@/components/common/TimeSlotsEditor";
 import { menuService } from "@/services/menu";
 import { categoryService } from "@/services/categories";
 import { useToast } from "@/components/common/Toast";
@@ -121,6 +122,7 @@ export function MenuForm({
   });
 
   const [selectedDishId, setSelectedDishId] = useState<string>("");
+  const [availableSlots, setAvailableSlots] = useState<TimeSlot[]>(initialData?.available_slots || []);
 
   // Fetch categories for dropdown
   const { data: categories = [], isLoading: isLoadingCategories } = useQuery({
@@ -335,6 +337,7 @@ export function MenuForm({
         is_bestseller: values.is_bestseller,
         images: itemImages,
         image_url: itemImages[0] || undefined,
+        available_slots: availableSlots,
       };
 
       let itemId: number;
@@ -762,6 +765,29 @@ export function MenuForm({
                   className="w-full px-4 py-2.5 bg-stone-50/60 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-700 dark:focus:ring-emerald-500 focus:bg-white dark:focus:bg-stone-850 text-stone-900 dark:text-stone-100"
                 />
               </div>
+            </div>
+
+            {/* Serving Timings */}
+            <div className="rounded-2xl border border-stone-200 dark:border-stone-700 p-4 space-y-2">
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 tracking-wide uppercase">
+                  Serving Timings
+                </label>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+                  The dish turns on and off automatically in these windows (needs &quot;Automatic opening hours&quot; on in Settings). Add more than one slot to split the day, e.g. tea 8–11 AM and 3–10 PM.
+                </p>
+              </div>
+              <TimeSlotsEditor
+                value={availableSlots}
+                onChange={setAvailableSlots}
+                emptyHint="No timings set — available whenever the restaurant is open."
+                presets={[
+                  { label: "Breakfast 8–11 AM", slot: { start: "08:00", end: "11:00" } },
+                  { label: "Lunch 12–3 PM", slot: { start: "12:00", end: "15:00" } },
+                  { label: "Evening 3–7 PM", slot: { start: "15:00", end: "19:00" } },
+                  { label: "Dinner 7 PM–12 AM", slot: { start: "19:00", end: "00:00" } },
+                ]}
+              />
             </div>
 
             {/* Short Description */}

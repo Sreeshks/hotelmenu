@@ -27,7 +27,7 @@ import {
 import { menuService } from "@/services/menu";
 import { MenuItem, Category } from "@/types";
 import { DEFAULT_RESTAURANT } from "@/lib/constants";
-import { resolveImageUrl, formatPrice } from "@/lib/utils";
+import { resolveImageUrl, formatPrice, unavailableLabel } from "@/lib/utils";
 import { applyThemeColors } from "@/lib/theme";
 import { MenuCard } from "@/components/menu/MenuCard";
 import { ItemDetailModal } from "@/components/menu/ItemDetailModal";
@@ -64,6 +64,8 @@ export default function CategoryDetailPage() {
     queryFn: () => menuService.getMenuByToken(qrToken),
     enabled: !!qrToken,
     staleTime: 1000 * 60 * 3,
+    // Re-check every minute so dishes switch on/off by their timings without a reload
+    refetchInterval: 60 * 1000,
   });
 
   // Apply restaurant brand theme colors
@@ -580,7 +582,7 @@ export default function CategoryDetailPage() {
                     />
                     {!item.is_available && (
                       <div className="absolute inset-0 bg-stone-950/70 flex items-center justify-center p-1 text-center">
-                        <span className="text-[9px] font-bold text-gold-300 uppercase">Sold Out</span>
+                        <span className="text-[9px] font-bold text-gold-300 uppercase">{unavailableLabel(item, true)}</span>
                       </div>
                     )}
                   </div>

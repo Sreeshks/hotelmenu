@@ -52,6 +52,8 @@ export default function ItemDetailPage() {
     queryFn: () => menuService.getMenuByToken(qrToken),
     enabled: !!qrToken,
     staleTime: 1000 * 60 * 5,
+    // Re-check every minute so dishes switch on/off by their timings without a reload
+    refetchInterval: 60 * 1000,
   });
 
   // Fetch individual item details

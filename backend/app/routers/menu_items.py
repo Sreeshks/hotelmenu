@@ -19,6 +19,8 @@ from app.schemas.review import ReviewResponse
 from app.services.menu_service import MenuService
 from app.services.upload_service import upload_service
 from app.core.exceptions import NotFoundError
+from app.services.settings_service import settings_service
+from app.services.schedule_service import build_context, apply_to_response as apply_schedule
 
 public_router = APIRouter(prefix="/menu-items", tags=["Menu Items"])
 admin_router = APIRouter(prefix="/admin/menu-items", tags=["Admin Menu Items"])
@@ -66,10 +68,12 @@ def get_menu_items(
         limit=limit,
     )
 
+    schedule = build_context(settings_service.get_settings())
     data = []
     for item in items:
         resp = MenuItemResponse.model_validate(item)
         resp.category_name = item.category.name if item.category else None
+        apply_schedule(resp, item, schedule)
         data.append(resp)
 
     total_pages = (total + limit - 1) // limit if total > 0 else 0
@@ -137,12 +141,14 @@ def get_menu_item_detail(id_or_slug: str, db: Session = Depends(get_db)):
         preparation_time=item.preparation_time,
         tags=item.tags,
         is_active=item.is_active,
+        available_slots=item.available_slots,
         category_name=item.category.name if item.category else None,
         created_at=item.created_at,
         updated_at=item.updated_at,
         category=CategoryResponse.model_validate(item.category) if item.category else None,
         reviews=visible_reviews,
     )
+    apply_schedule(resp, item, build_context(settings_service.get_settings()))
     return ApiResponse(success=True, message="Menu item fetched successfully", data=resp)
 
 

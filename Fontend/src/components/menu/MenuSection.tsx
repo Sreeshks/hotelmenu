@@ -7,7 +7,7 @@ import { MenuItem, Category } from "@/types";
 import { MenuCard } from "./MenuCard";
 import { CategoryHorizontalRow } from "./CategoryHorizontalRow";
 import { EmptyState } from "@/components/common/EmptyState";
-import { resolveImageUrl, formatPrice } from "@/lib/utils";
+import { resolveImageUrl, formatPrice, unavailableLabel } from "@/lib/utils";
 
 interface MenuSectionProps {
   items: MenuItem[];
@@ -153,7 +153,7 @@ export function MenuSection({
           />
           {!item.is_available && (
             <div className="absolute inset-0 bg-stone-950/70 flex items-center justify-center p-1 text-center">
-              <span className="text-[9px] font-bold text-gold-300 uppercase">Sold Out</span>
+              <span className="text-[9px] font-bold text-gold-300 uppercase">{unavailableLabel(item, true)}</span>
             </div>
           )}
         </div>

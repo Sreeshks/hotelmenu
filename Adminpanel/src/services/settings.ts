@@ -1,5 +1,5 @@
 import api from "@/lib/api";
-import { ApiResponse } from "@/types";
+import { ApiResponse, TimeSlot } from "@/types";
 
 export interface RestaurantSettings {
   restaurant_name: string;
@@ -18,6 +18,9 @@ export interface RestaurantSettings {
   primary_color?: string;
   secondary_color?: string;
   accent_color?: string;
+  auto_schedule_enabled?: boolean;
+  timezone?: string;
+  opening_hours?: TimeSlot[];
 }
 
 export interface DatabaseStats {

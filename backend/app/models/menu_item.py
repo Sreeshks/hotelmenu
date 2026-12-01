@@ -19,6 +19,8 @@ class MenuItem(Base, TimestampMixin):
     combo_items = Column(Text, nullable=True)  # JSON-encoded list of items in combo
     is_daily_offer = Column(Boolean, default=False, server_default=text("false"), index=True, nullable=True)
     offer_days = Column(String(255), nullable=True)  # Comma-separated day names e.g. "Monday,Wednesday" or "All"
+    # JSON list of {"start": "HH:MM", "end": "HH:MM"} serving windows; empty = whenever the restaurant is open
+    available_slots = Column(Text, nullable=True)
     image_url = Column(Text, nullable=True)
     images = Column(Text, nullable=True)  # JSON-encoded list of up to 3 image URLs
     rating = Column(Float, default=0.0, nullable=False)

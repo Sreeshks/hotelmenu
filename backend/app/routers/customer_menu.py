@@ -7,6 +7,8 @@ from app.schemas.customer_menu import CustomerMenuResponse, MenuVersionResponse
 from app.schemas.menu_item import MenuItemResponse
 from app.schemas.common import PaginatedResponse, PaginationMeta
 from app.models.menu_version import MenuVersion
+from app.services.settings_service import settings_service
+from app.services.schedule_service import build_context, apply_to_response as apply_schedule
 
 router = APIRouter(prefix="/menu", tags=["Customer Menu"])
 
@@ -38,10 +40,12 @@ def search_dishes(
         limit=limit,
     )
 
+    schedule = build_context(settings_service.get_settings())
     data = []
     for item in items:
         resp = MenuItemResponse.model_validate(item)
         resp.category_name = item.category.name if item.category else None
+        apply_schedule(resp, item, schedule)
         data.append(resp)
 
     total_pages = (total + limit - 1) // limit if total > 0 else 0

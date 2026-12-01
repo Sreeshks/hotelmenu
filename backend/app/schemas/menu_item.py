@@ -6,6 +6,26 @@ from app.schemas.category import CategoryResponse
 from app.schemas.review import ReviewResponse
 
 
+class TimeSlot(BaseModel):
+    """A serving window. end <= start means it runs past midnight; "00:00"/"24:00" = midnight."""
+
+    start: str = Field(..., pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    end: str = Field(..., pattern=r"^(([01]\d|2[0-3]):[0-5]\d|24:00)$")
+
+
+def _parse_slots(v: Any) -> List[Any]:
+    if v is None:
+        return []
+    if isinstance(v, str):
+        if not v.strip():
+            return []
+        try:
+            v = json.loads(v)
+        except Exception:
+            return []
+    return v if isinstance(v, list) else []
+
+
 class MenuItemBase(BaseModel):
     category_id: int
     name: str = Field(..., min_length=1, max_length=150)
@@ -27,6 +47,12 @@ class MenuItemBase(BaseModel):
     preparation_time: Optional[str] = Field(None, max_length=50)
     tags: Optional[str] = Field(None, max_length=255)
     is_vegetarian: bool = False
+    available_slots: List[TimeSlot] = Field(default_factory=list)
+
+    @field_validator("available_slots", mode="before")
+    @classmethod
+    def parse_available_slots(cls, v: Any) -> List[Any]:
+        return _parse_slots(v)
 
 
 class MenuItemCreate(MenuItemBase):
@@ -56,6 +82,7 @@ class MenuItemUpdate(BaseModel):
     tags: Optional[str] = Field(None, max_length=255)
     is_vegetarian: Optional[bool] = None
     is_active: Optional[bool] = None
+    available_slots: Optional[List[TimeSlot]] = None
 
 
 class MenuItemAvailabilityUpdate(BaseModel):
@@ -69,6 +96,10 @@ class MenuItemResponse(MenuItemBase):
     review_count: int = 0
     is_active: bool = True
     category_name: Optional[str] = None
+    # Set on customer menu responses when a dish is switched off by its timing:
+    # "closed" (restaurant outside opening hours) or "outside_hours" (dish not served now)
+    schedule_status: Optional[str] = None
+    available_from: Optional[str] = None  # next "HH:MM" it becomes available
     created_at: datetime
     updated_at: datetime
 

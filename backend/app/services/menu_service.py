@@ -8,6 +8,7 @@ from app.schemas.menu_item import MenuItemCreate, MenuItemUpdate, MenuItemAvaila
 from app.schemas.customer_menu import CustomerMenuResponse, CustomerLocationInfo
 from app.schemas.category import CategoryResponse
 from app.schemas.menu_item import MenuItemResponse
+from app.services.schedule_service import build_context, apply_to_response as apply_schedule
 from app.schemas.banner import BannerResponse
 from app.repositories.category_repository import CategoryRepository
 from app.repositories.menu_item_repository import MenuItemRepository
@@ -137,6 +138,7 @@ class MenuService:
             preparation_time=data.preparation_time,
             tags=data.tags,
             is_vegetarian=data.is_vegetarian,
+            available_slots=json.dumps([s.model_dump() for s in data.available_slots]) if data.available_slots else None,
             is_active=True,
         )
         created = self.menu_item_repo.create(item)
@@ -166,6 +168,10 @@ class MenuService:
                     item.image_url = valid_imgs[0]
                 elif not valid_imgs and not update_data.get("image_url"):
                     item.image_url = None
+
+        if "available_slots" in update_data:
+            slots = update_data.pop("available_slots")
+            item.available_slots = json.dumps(slots) if slots else None
 
         if "image_url" in update_data and "images" not in update_data:
             new_img = update_data.get("image_url")
@@ -265,10 +271,14 @@ class MenuService:
             CategoryResponse.model_validate(c) for c in categories
         ]
 
-        from datetime import datetime
+        schedule = build_context(rest_settings)
+        location_info.is_open_now = schedule.is_open
+        location_info.opens_at = schedule.opens_at
+        location_info.auto_schedule_enabled = schedule.enabled
 
-        today_day_name = datetime.now().strftime("%A")
-        current_time_str = datetime.now().strftime("%H:%M")
+        # Use the restaurant's local time (Oman), not the server clock, for day/time rules
+        today_day_name = schedule.now.strftime("%A")
+        current_time_str = schedule.now.strftime("%H:%M")
 
         banner_responses: List[BannerResponse] = []
         for b in banners:
@@ -299,6 +309,7 @@ class MenuService:
         for item in items:
             resp = MenuItemResponse.model_validate(item)
             resp.category_name = item.category.name if item.category else None
+            apply_schedule(resp, item, schedule)
             item_responses.append(resp)
             if item.is_featured:
                 featured_responses.append(resp)

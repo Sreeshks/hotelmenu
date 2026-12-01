@@ -15,7 +15,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { MenuItem, Category } from "@/types";
-import { resolveImageUrl, formatPrice } from "@/lib/utils";
+import { resolveImageUrl, formatPrice, unavailableLabel } from "@/lib/utils";
 import { menuService } from "@/services/menu";
 
 interface MobileSearchModalProps {
@@ -506,7 +506,7 @@ function ProductSearchResultRow({
 
           {!item.is_available && (
             <span className="text-[9px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md">
-              Sold Out
+              {unavailableLabel(item, true)}
             </span>
           )}
         </div>

@@ -24,6 +24,7 @@ import { reviewService } from "@/services/reviews";
 import { restaurantService } from "@/services/restaurant";
 import { useCustomerWebSocket } from "@/components/providers/WebSocketProvider";
 import { MenuItem, Category, Banner } from "@/types";
+import { formatClock } from "@/lib/utils";
 import { DEFAULT_RESTAURANT } from "@/lib/constants";
 import { applyThemeColors } from "@/lib/theme";
 import { useCart } from "@/components/cart/CartContext";
@@ -57,6 +58,8 @@ export default function CustomerMenuPage() {
     queryFn: () => menuService.getMenuByToken(qrToken),
     enabled: !!qrToken,
     staleTime: 1000 * 60 * 2,
+    // Re-check every minute so dishes switch on/off by their timings without a reload
+    refetchInterval: 60 * 1000,
   });
 
   // Fetch guest reviews for testimonial section
@@ -405,6 +408,20 @@ export default function CustomerMenuPage() {
 
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8 space-y-8 overflow-x-hidden w-full">
+        {/* Closed notice (automatic opening hours) */}
+        {location.auto_schedule_enabled && location.is_open_now === false && (
+          <div
+            role="status"
+            className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900"
+          >
+            <span className="text-lg" aria-hidden>🌙</span>
+            <p className="text-sm font-semibold">
+              We&apos;re closed right now
+              {location.opens_at ? ` · Opens at ${formatClock(location.opens_at)}` : ""}
+              <span className="block text-xs font-normal text-amber-800/80">You can browse the menu; ordering opens when we do.</span>
+            </p>
+          </div>
+        )}
         {/* Hero Promotional Banner (Hidden during deep keyword search to avoid distraction) */}
         {!searchQuery && banners.length > 0 && (
           <section>

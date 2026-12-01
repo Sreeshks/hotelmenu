@@ -46,6 +46,11 @@ export interface ComboItemDetail {
   image_url?: string | null;
 }
 
+export interface TimeSlot {
+  start: string; // "HH:MM" 24h
+  end: string; // "HH:MM"; end <= start runs past midnight
+}
+
 export interface MenuItem {
   id: number;
   category_id: number;
@@ -73,6 +78,7 @@ export interface MenuItem {
   tags?: string | null;
   is_active: boolean;
   category_name?: string | null;
+  available_slots?: TimeSlot[];
   created_at: string;
   updated_at: string;
 }
@@ -99,6 +105,7 @@ export interface MenuItemInput {
   display_order?: number;
   preparation_time?: string;
   tags?: string;
+  available_slots?: TimeSlot[];
 }
 
 export interface ImageSearchResult {
