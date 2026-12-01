@@ -1,13 +1,17 @@
 """Time-based availability for the restaurant and individual dishes.
 
-Two layers decide whether a dish can be ordered right now:
+Three layers decide what the customer menu shows right now:
 
 1. Restaurant opening hours (settings ``opening_hours``), active only when
    ``auto_schedule_enabled`` is true. Outside these hours every dish is shown
    as unavailable ("closed").
-2. Per-dish ``available_slots``: one or more time windows, e.g. tea served
-   08:00-11:00 and 15:00-22:00. An empty list means "whenever the restaurant
-   is open".
+2. Category ``available_slots`` (e.g. Breakfast 08:00-11:00): outside them the
+   category and its dishes are hidden from the menu.
+3. Per-dish ``available_slots``: one or more time windows, e.g. tea served
+   08:00-11:00 and 15:00-22:00; outside them the dish shows as unavailable.
+
+Empty slots mean "no limit". Category and dish slots apply whenever they are
+set; only the restaurant-wide hours depend on the on/off switch.
 
 A slot whose end is not after its start runs past midnight
 (e.g. 18:00-02:00). An end of "00:00" or "24:00" means midnight.
@@ -148,14 +152,20 @@ class ScheduleContext:
         reason is "closed" (restaurant outside opening hours) or
         "outside_hours" (dish not served at this time), else None.
         """
-        if not self.enabled:
-            return True, None, None
         if not self.is_open:
             return False, "closed", self.opens_at
         slots = normalize_slots(slots_raw)
         if slots and not is_within(slots, self.minute):
             return False, "outside_hours", next_start(slots, self.minute)
         return True, None, None
+
+
+    def category_visible(self, slots_raw: Any) -> bool:
+        slots = normalize_slots(slots_raw)
+        return not slots or is_within(slots, self.minute)
+
+    def category_opens_at(self, slots_raw: Any) -> Optional[str]:
+        return next_start(normalize_slots(slots_raw), self.minute)
 
 
 def build_context(rest_settings: dict) -> ScheduleContext:
@@ -169,8 +179,20 @@ def build_context(rest_settings: dict) -> ScheduleContext:
 def apply_to_response(resp: Any, item: Any, ctx: ScheduleContext) -> Any:
     """Fold schedule into a MenuItemResponse: manual stock switch AND schedule."""
     ok, reason, available_from = ctx.item_status(getattr(item, "available_slots", None))
+    category = getattr(item, "category", None)
+    cat_slots = getattr(category, "available_slots", None) if category is not None else None
+    if ok and not ctx.category_visible(cat_slots):
+        ok, reason, available_from = False, "outside_hours", ctx.category_opens_at(cat_slots)
     if not ok and resp.is_available:
         resp.is_available = False
         resp.schedule_status = reason
         resp.available_from = available_from
     return resp
+
+
+def is_hidden(item: Any, ctx: ScheduleContext) -> bool:
+    """True when the dish's category is outside its time window (hide it from listings)."""
+    category = getattr(item, "category", None)
+    if category is None:
+        return False
+    return not ctx.category_visible(getattr(category, "available_slots", None))

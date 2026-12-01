@@ -19,7 +19,8 @@ import {
   Sparkles,
   Image as ImageIcon,
 } from "lucide-react";
-import { Category, CategoryInput } from "@/types";
+import { Category, CategoryInput, TimeSlot } from "@/types";
+import { TimeSlotsEditor } from "@/components/common/TimeSlotsEditor";
 import { categoryService } from "@/services/categories";
 import { uploadService } from "@/services/upload";
 import { useToast } from "@/components/common/Toast";
@@ -55,6 +56,7 @@ export function CategoryFormModal({ isOpen, onClose, category }: CategoryFormMod
   const [directUrlValue, setDirectUrlValue] = useState<string>("");
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [availableSlots, setAvailableSlots] = useState<TimeSlot[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const isEdit = !!category;
@@ -90,6 +92,7 @@ export function CategoryFormModal({ isOpen, onClose, category }: CategoryFormMod
         is_active: category.is_active,
       });
       setImageUrl(category.image || null);
+      setAvailableSlots(category.available_slots || []);
       setImageRemoved(false);
       setDirectUrlValue("");
       setIsDirectUrlOpen(false);
@@ -103,6 +106,7 @@ export function CategoryFormModal({ isOpen, onClose, category }: CategoryFormMod
         is_active: true,
       });
       setImageUrl(null);
+      setAvailableSlots([]);
       setImageRemoved(false);
       setDirectUrlValue("");
       setIsDirectUrlOpen(false);
@@ -216,6 +220,7 @@ export function CategoryFormModal({ isOpen, onClose, category }: CategoryFormMod
         image: finalImageUrl,
         display_order: Number(values.display_order),
         is_active: values.is_active,
+        available_slots: availableSlots,
       };
 
       if (isEdit && category) {
@@ -321,6 +326,29 @@ export function CategoryFormModal({ isOpen, onClose, category }: CategoryFormMod
                 {...register("description")}
                 placeholder="Brief description of dishes in this collection..."
                 className="w-full px-4 py-2 bg-stone-50/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-700 dark:focus:ring-emerald-500 focus:bg-white dark:focus:bg-stone-850 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 resize-none"
+              />
+            </div>
+
+            {/* Show Timings */}
+            <div className="rounded-2xl border border-stone-200 dark:border-stone-700 p-4 space-y-2">
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 dark:text-stone-300 tracking-wide uppercase">
+                  Show Timings
+                </label>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
+                  The category and all its dishes appear on the customer menu only in these times, e.g. Breakfast 8–11 AM. Leave empty to show all day.
+                </p>
+              </div>
+              <TimeSlotsEditor
+                value={availableSlots}
+                onChange={setAvailableSlots}
+                emptyHint="No timings set — shown all day."
+                presets={[
+                  { label: "Breakfast 8–11 AM", slot: { start: "08:00", end: "11:00" } },
+                  { label: "Lunch 12–3 PM", slot: { start: "12:00", end: "15:00" } },
+                  { label: "Evening 3–7 PM", slot: { start: "15:00", end: "19:00" } },
+                  { label: "Dinner 7 PM–12 AM", slot: { start: "19:00", end: "00:00" } },
+                ]}
               />
             </div>
 

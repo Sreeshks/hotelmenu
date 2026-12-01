@@ -64,8 +64,18 @@ def test_item_status_reasons():
     assert _ctx("12:00").item_status([]) == (True, None, None)
 
 
-def test_disabled_schedule_never_hides_items():
-    assert _ctx("03:00", enabled=False).item_status([{"start": "08:00", "end": "11:00"}]) == (True, None, None)
+def test_dish_slots_apply_even_when_opening_hours_off():
+    ctx = _ctx("03:00", enabled=False)
+    assert ctx.is_open is True
+    assert ctx.item_status([]) == (True, None, None)
+    assert ctx.item_status([{"start": "08:00", "end": "11:00"}]) == (False, "outside_hours", "08:00")
+
+
+def test_category_visibility():
+    breakfast = [{"start": "08:00", "end": "11:00"}]
+    assert _ctx("09:00", enabled=False).category_visible(breakfast) is True
+    assert _ctx("11:00", enabled=False).category_visible(breakfast) is False
+    assert _ctx("11:00").category_visible(None) is True
 
 
 @pytest.fixture
@@ -145,3 +155,32 @@ def test_invalid_slot_rejected(client: TestClient, admin_headers, test_menu_item
 def test_invalid_timezone_rejected(client: TestClient, admin_headers, isolated_settings):
     resp = client.put("/api/v1/admin/settings", json={"timezone": "Mars/Base"}, headers=admin_headers)
     assert resp.status_code == 422
+
+
+def test_category_hidden_outside_window(
+    client: TestClient, admin_headers, test_location, test_category, test_menu_item, isolated_settings, monkeypatch
+):
+    resp = client.put(
+        f"/api/v1/admin/categories/{test_category.id}",
+        json={"available_slots": [{"start": "08:00", "end": "11:00"}]},
+        headers=admin_headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["available_slots"] == [{"start": "08:00", "end": "11:00"}]
+
+    _freeze(monkeypatch, "09:00")
+    data = client.get(f"/api/v1/menu/{test_location.qr_token}").json()
+    assert any(c["id"] == test_category.id for c in data["categories"])
+    assert any(i["id"] == test_menu_item.id for i in data["menu_items"])
+
+    _freeze(monkeypatch, "12:00")
+    data = client.get(f"/api/v1/menu/{test_location.qr_token}").json()
+    assert not any(c["id"] == test_category.id for c in data["categories"])
+    assert not any(i["id"] == test_menu_item.id for i in data["menu_items"])
+    search = client.get(f"/api/v1/menu/search?search={test_menu_item.name[:4]}").json()
+    assert not any(i["id"] == test_menu_item.id for i in search["data"])
+    detail = client.get(f"/api/v1/menu-items/{test_menu_item.id}").json()["data"]
+    assert detail["is_available"] is False and detail["available_from"] == "08:00"
+
+    # clear so other tests see the category
+    client.put(f"/api/v1/admin/categories/{test_category.id}", json={"available_slots": []}, headers=admin_headers)

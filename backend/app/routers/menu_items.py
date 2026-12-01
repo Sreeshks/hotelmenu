@@ -20,7 +20,7 @@ from app.services.menu_service import MenuService
 from app.services.upload_service import upload_service
 from app.core.exceptions import NotFoundError
 from app.services.settings_service import settings_service
-from app.services.schedule_service import build_context, apply_to_response as apply_schedule
+from app.services.schedule_service import build_context, is_hidden, apply_to_response as apply_schedule
 
 public_router = APIRouter(prefix="/menu-items", tags=["Menu Items"])
 admin_router = APIRouter(prefix="/admin/menu-items", tags=["Admin Menu Items"])
@@ -71,6 +71,8 @@ def get_menu_items(
     schedule = build_context(settings_service.get_settings())
     data = []
     for item in items:
+        if is_hidden(item, schedule):
+            continue  # category outside its time window
         resp = MenuItemResponse.model_validate(item)
         resp.category_name = item.category.name if item.category else None
         apply_schedule(resp, item, schedule)

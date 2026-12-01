@@ -774,7 +774,7 @@ export function MenuForm({
                   Serving Timings
                 </label>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">
-                  The dish turns on and off automatically in these windows (needs &quot;Automatic opening hours&quot; on in Settings). Add more than one slot to split the day, e.g. tea 8–11 AM and 3–10 PM.
+                  The dish turns on and off automatically in these windows. Add more than one slot to split the day, e.g. tea 8–11 AM and 3–10 PM.
                 </p>
               </div>
               <TimeSlotsEditor

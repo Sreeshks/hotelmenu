@@ -44,6 +44,7 @@ class MenuService:
             image=data.image,
             display_order=data.display_order,
             is_active=data.is_active,
+            available_slots=json.dumps([s.model_dump() for s in data.available_slots]) if data.available_slots else None,
         )
         created = self.category_repo.create(category)
         manager.increment_menu_version(self.db)
@@ -57,6 +58,10 @@ class MenuService:
         update_data = data.model_dump(exclude_unset=True)
         if "name" in update_data and not update_data.get("slug"):
             update_data["slug"] = slugify(update_data["name"])
+
+        if "available_slots" in update_data:
+            slots = update_data.pop("available_slots")
+            category.available_slots = json.dumps(slots) if slots else None
 
         for field, value in update_data.items():
             setattr(category, field, value)
@@ -267,14 +272,17 @@ class MenuService:
             accent_color=rest_settings.get("accent_color", "#5B0618"),
         )
 
-        cat_responses = [
-            CategoryResponse.model_validate(c) for c in categories
-        ]
 
         schedule = build_context(rest_settings)
         location_info.is_open_now = schedule.is_open
         location_info.opens_at = schedule.opens_at
         location_info.auto_schedule_enabled = schedule.enabled
+
+        # Time-limited categories (e.g. Breakfast 08:00-11:00) are hidden with their dishes outside their window
+        visible_categories = [c for c in categories if schedule.category_visible(c.available_slots)]
+        hidden_category_ids = {c.id for c in categories} - {c.id for c in visible_categories}
+        cat_responses = [CategoryResponse.model_validate(c) for c in visible_categories]
+        items = [i for i in items if i.category_id not in hidden_category_ids]
 
         # Use the restaurant's local time (Oman), not the server clock, for day/time rules
         today_day_name = schedule.now.strftime("%A")

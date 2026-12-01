@@ -76,7 +76,7 @@ export function OpeningHoursCard() {
           </h2>
           <p className="text-xs text-stone-500 dark:text-stone-400 mt-1 max-w-xl">
             Outside these hours every dish shows as unavailable on the customer menu, and turns back on when you open.
-            Dishes with their own serving timings (set on the dish) only show inside those windows.
+            Dish and category timings (set on each dish/category) work even when this is off.
           </p>
         </div>
         <label className="inline-flex items-center gap-2 cursor-pointer shrink-0">

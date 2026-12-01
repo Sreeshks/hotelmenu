@@ -24,6 +24,7 @@ export interface Category {
   display_order: number;
   is_active: boolean;
   item_count?: number;
+  available_slots?: TimeSlot[];
   created_at: string;
   updated_at: string;
 }
@@ -36,6 +37,7 @@ export interface CategoryInput {
   image?: string | null;
   display_order?: number;
   is_active?: boolean;
+  available_slots?: TimeSlot[];
 }
 
 export interface ComboItemDetail {

@@ -1,6 +1,8 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Any
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from app.schemas.schedule import TimeSlot, parse_slots
 
 
 class CategoryBase(BaseModel):
@@ -10,6 +12,13 @@ class CategoryBase(BaseModel):
     image: Optional[str] = None
     display_order: int = Field(default=0, ge=0)
     is_active: bool = True
+    # Show this category (and its dishes) only in these windows; empty = always
+    available_slots: List[TimeSlot] = Field(default_factory=list)
+
+    @field_validator("available_slots", mode="before")
+    @classmethod
+    def parse_available_slots(cls, v: Any) -> List[Any]:
+        return parse_slots(v)
 
 
 class CategoryCreate(CategoryBase):
@@ -24,6 +33,7 @@ class CategoryUpdate(BaseModel):
     image: Optional[str] = None
     display_order: Optional[int] = Field(None, ge=0)
     is_active: Optional[bool] = None
+    available_slots: Optional[List[TimeSlot]] = None
 
 
 class CategoryStatusUpdate(BaseModel):

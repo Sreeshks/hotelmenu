@@ -7,7 +7,7 @@ from app.core.security import get_current_admin
 from app.models.admin import Admin
 from app.schemas.common import ApiResponse
 from app.services.settings_service import settings_service
-from app.schemas.menu_item import TimeSlot
+from app.schemas.schedule import TimeSlot
 from app.services.realtime_service import manager
 
 public_router = APIRouter(prefix="/settings", tags=["Settings"])

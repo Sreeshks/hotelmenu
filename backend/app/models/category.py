@@ -15,6 +15,8 @@ class Category(Base, TimestampMixin):
     image = Column(Text, nullable=True)
     display_order = Column(Integer, default=0, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
+    # JSON list of {"start": "HH:MM", "end": "HH:MM"}: category shown only in these windows; empty = always
+    available_slots = Column(Text, nullable=True)
 
     # Relationships
     menu_items = relationship(

@@ -92,6 +92,11 @@ async def lifespan(app: FastAPI):
                         else "SELECT 1"
                     ),
                     (
+                        "ALTER TABLE categories ADD COLUMN IF NOT EXISTS available_slots TEXT"
+                        if is_postgres
+                        else "ALTER TABLE categories ADD COLUMN available_slots TEXT"
+                    ),
+                    (
                         "ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS available_slots TEXT"
                         if is_postgres
                         else "ALTER TABLE menu_items ADD COLUMN available_slots TEXT"
