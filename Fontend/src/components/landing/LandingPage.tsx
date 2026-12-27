@@ -60,7 +60,7 @@ function PhoneMock() {
             <p className="font-serif text-lg font-bold leading-tight mt-1">Mandi Night 🔥</p>
             <span className="inline-block mt-2 text-[10px] font-bold bg-gold-400 text-brand-950 px-2.5 py-1 rounded-full">Explore</span>
           </div>
-          <div className="flex gap-2 text-[10px] font-semibold">
+          <div className="flex gap-1.5 text-[10px] font-semibold overflow-hidden">
             {["All", "Breakfast", "Grill", "Drinks"].map((c, i) => (
               <span key={c} className={`px-2.5 py-1 rounded-full ${i === 0 ? "bg-brand-900 text-white" : "bg-white text-stone-500 border border-stone-200"}`}>
                 {c}
@@ -74,9 +74,9 @@ function PhoneMock() {
                 <div className="p-2">
                   <p className="text-[9px] font-bold text-gold-600 uppercase">{d.tag}</p>
                   <p className="text-[11px] font-serif font-bold text-brand-950 leading-tight truncate">{d.name}</p>
-                  <div className="flex items-center justify-between mt-1">
-                    <span className="text-[10px] font-bold text-stone-800">OMR {d.price}</span>
-                    <span className="text-[9px] font-bold text-white bg-emerald-600 px-1.5 py-0.5 rounded-md">+ Add</span>
+                  <div className="flex items-center justify-between gap-1 mt-1">
+                    <span className="text-[9px] font-bold text-stone-800 whitespace-nowrap">OMR {d.price}</span>
+                    <span className="text-[9px] font-bold text-white bg-emerald-600 px-1.5 py-0.5 rounded-md whitespace-nowrap">+ Add</span>
                   </div>
                 </div>
               </div>
@@ -126,12 +126,12 @@ export function LandingPage() {
       {/* Hero */}
       <section id="top" className="relative overflow-hidden bg-gradient-to-b from-brand-950 via-brand-900 to-brand-950 text-white">
         <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]" />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-2 gap-14 items-center">
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-24 grid lg:grid-cols-2 gap-10 sm:gap-14 items-center">
           <div className="space-y-6 text-center lg:text-left">
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-300 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full">
-              <Sparkles className="w-3.5 h-3.5" /> Digital QR menu for restaurants & hotels
+              <Sparkles className="w-3.5 h-3.5 shrink-0" /> <span>QR menu for restaurants<span className="hidden sm:inline"> & hotels</span></span>
             </span>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.05] tracking-tight">
+            <h1 className="font-serif text-[2.1rem] sm:text-5xl lg:text-6xl font-black leading-[1.05] tracking-tight">
               Your menu, on every table. <span className="text-gold-400">Always up to date.</span>
             </h1>
             <p className="text-base sm:text-lg text-stone-300 max-w-xl mx-auto lg:mx-0">
@@ -159,19 +159,21 @@ export function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-20 scroll-mt-16">
-        <div className="text-center max-w-2xl mx-auto mb-12">
+      <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 scroll-mt-16">
+        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
           <p className="text-xs font-bold uppercase tracking-widest text-gold-600">Everything in one place</p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-brand-950 mt-2">Built for busy kitchens and happy guests</h2>
+          <h2 className="font-serif text-[1.7rem] leading-tight sm:text-4xl font-bold text-brand-950 mt-2">Built for busy kitchens and happy guests</h2>
         </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="group bg-white rounded-3xl border border-stone-200/80 p-6 shadow-card hover:shadow-cardHover hover:-translate-y-1 transition-all">
-              <span className="w-11 h-11 rounded-2xl bg-brand-900 text-gold-300 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div key={title} className="group flex sm:block items-start gap-4 bg-white rounded-2xl sm:rounded-3xl border border-stone-200/80 p-4 sm:p-6 shadow-card hover:shadow-cardHover sm:hover:-translate-y-1 transition-all">
+              <span className="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-xl sm:rounded-2xl bg-brand-900 text-gold-300 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Icon className="w-5 h-5" />
               </span>
-              <h3 className="font-serif text-lg font-bold text-brand-950 mt-4">{title}</h3>
-              <p className="text-sm text-stone-600 mt-1.5 leading-relaxed">{text}</p>
+              <div>
+                <h3 className="font-serif text-base sm:text-lg font-bold text-brand-950 sm:mt-4">{title}</h3>
+                <p className="text-[13px] sm:text-sm text-stone-600 mt-1 sm:mt-1.5 leading-relaxed">{text}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -179,17 +181,19 @@ export function LandingPage() {
 
       {/* How it works */}
       <section id="how" className="bg-white border-y border-stone-200/70 scroll-mt-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
             <p className="text-xs font-bold uppercase tracking-widest text-gold-600">How it works</p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-brand-950 mt-2">Live in three simple steps</h2>
+            <h2 className="font-serif text-[1.7rem] leading-tight sm:text-4xl font-bold text-brand-950 mt-2">Live in three simple steps</h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-3 sm:gap-6">
             {STEPS.map((s) => (
-              <div key={s.n} className="relative rounded-3xl bg-[#F8F7F3] border border-stone-200/80 p-6">
-                <span className="w-10 h-10 rounded-full bg-gold-400 text-brand-950 font-serif font-black text-lg flex items-center justify-center">{s.n}</span>
-                <h3 className="font-serif text-lg font-bold text-brand-950 mt-4">{s.title}</h3>
-                <p className="text-sm text-stone-600 mt-1.5">{s.text}</p>
+              <div key={s.n} className="relative flex md:block items-start gap-4 rounded-2xl md:rounded-3xl bg-[#F8F7F3] border border-stone-200/80 p-4 md:p-6">
+                <span className="w-9 h-9 md:w-10 md:h-10 shrink-0 rounded-full bg-gold-400 text-brand-950 font-serif font-black text-lg flex items-center justify-center">{s.n}</span>
+                <div>
+                  <h3 className="font-serif text-base md:text-lg font-bold text-brand-950 md:mt-4">{s.title}</h3>
+                  <p className="text-[13px] md:text-sm text-stone-600 mt-1 md:mt-1.5">{s.text}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -197,11 +201,11 @@ export function LandingPage() {
       </section>
 
       {/* Team logins */}
-      <section id="team" className="max-w-6xl mx-auto px-4 sm:px-6 py-20 scroll-mt-16">
+      <section id="team" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20 scroll-mt-16">
         <div className="grid lg:grid-cols-2 gap-10 items-center">
           <div className="space-y-4">
             <p className="text-xs font-bold uppercase tracking-widest text-gold-600">Owner & staff accounts</p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-brand-950">Your team, your rules</h2>
+            <h2 className="font-serif text-[1.7rem] leading-tight sm:text-4xl font-bold text-brand-950">Your team, your rules</h2>
             <p className="text-stone-600">
               Sign up once as the owner. Then add logins for your staff with their own email and choose exactly what they can touch —
               a cashier who only updates stock, a manager who runs offers, or a chef who adds new dishes.
@@ -240,28 +244,28 @@ export function LandingPage() {
 
       {/* Highlights strip */}
       <section className="bg-brand-950 text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6 text-center">
           {[
             { icon: Smartphone, t: "Mobile-first menu" },
             { icon: LayoutGrid, t: "Categories & photos" },
-            { icon: Languages, t: "Your currency & brand colors" },
+            { icon: Languages, t: "Your brand & currency" },
             { icon: BellRing, t: "Real-time updates" },
           ].map(({ icon: Icon, t }) => (
             <div key={t} className="space-y-2">
               <Icon className="w-6 h-6 mx-auto text-gold-400" />
-              <p className="text-sm font-semibold text-stone-200">{t}</p>
+              <p className="text-[13px] sm:text-sm font-semibold text-stone-200">{t}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 py-20 scroll-mt-16">
-        <h2 className="font-serif text-3xl font-bold text-brand-950 text-center mb-8">Questions</h2>
+      <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-20 scroll-mt-16">
+        <h2 className="font-serif text-[1.7rem] sm:text-3xl font-bold text-brand-950 text-center mb-6 sm:mb-8">Questions</h2>
         <div className="space-y-3">
           {FAQ.map(({ q, a }) => (
-            <details key={q} className="group bg-white rounded-2xl border border-stone-200/80 p-5 open:shadow-card">
-              <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-brand-950">
+            <details key={q} className="group bg-white rounded-2xl border border-stone-200/80 p-4 sm:p-5 open:shadow-card">
+              <summary className="cursor-pointer list-none flex items-center justify-between gap-4 text-[15px] sm:text-base font-semibold text-brand-950">
                 {q}
                 <span className="text-gold-600 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
               </summary>
@@ -272,10 +276,10 @@ export function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="px-4 sm:px-6 pb-20">
-        <div className="max-w-5xl mx-auto rounded-[2rem] bg-gradient-to-br from-brand-900 to-brand-950 text-white p-10 sm:p-14 text-center relative overflow-hidden">
+      <section className="px-4 sm:px-6 pb-12 sm:pb-20">
+        <div className="max-w-5xl mx-auto rounded-[2rem] bg-gradient-to-br from-brand-900 to-brand-950 text-white px-6 py-10 sm:p-14 text-center relative overflow-hidden">
           <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-gold-500/20 blur-3xl" />
-          <h2 className="relative font-serif text-3xl sm:text-4xl font-bold">Put your menu in your guests&apos; hands today</h2>
+          <h2 className="relative font-serif text-[1.6rem] leading-tight sm:text-4xl font-bold">Put your menu in your guests&apos; hands today</h2>
           <p className="relative text-stone-300 mt-3">Create your account, add a few dishes and print your first QR code.</p>
           <div className="relative mt-7 flex flex-col sm:flex-row gap-3 justify-center">
             <a href={SIGNUP_URL} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold bg-gold-400 hover:bg-gold-300 text-brand-950">

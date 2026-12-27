@@ -133,7 +133,7 @@ export default function MenuManagementPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               onClick={() => refetch()}
               disabled={isRefetching}

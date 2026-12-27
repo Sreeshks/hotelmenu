@@ -43,8 +43,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         <p className="relative text-xs text-stone-500">© {new Date().getFullYear()} {PRODUCT_NAME}</p>
       </div>
 
-      <div className="flex flex-col justify-center items-center p-4 sm:p-8">
-        <a href={LANDING_URL} className="lg:hidden mb-8 flex items-center gap-2.5">
+      <div className="flex flex-col justify-center items-center px-4 py-8 sm:p-8">
+        <a href={LANDING_URL} className="lg:hidden mb-6 flex items-center gap-2.5">
           <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-brand-950 flex items-center justify-center">
             <QrCode className="w-5 h-5" />
           </span>

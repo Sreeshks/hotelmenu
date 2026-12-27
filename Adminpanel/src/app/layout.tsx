@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { ToastProvider } from "@/components/common/Toast";
 import { WebSocketProvider } from "@/components/providers/WebSocketProvider";
 import { SettingsProvider } from "@/components/providers/SettingsProvider";
+
+// Fonts were referenced (font-sans / font-serif) but never loaded, so pages fell back to Times
+const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
+const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap", weight: ["600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: "QR4 Food | Restaurant Admin",
@@ -20,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

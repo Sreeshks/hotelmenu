@@ -53,7 +53,7 @@ export function PopularDishes({
       </div>
 
       {/* Horizontal Scroll Cards Carousel */}
-      <div className="flex items-stretch gap-4 sm:gap-5 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="flex items-stretch gap-3 sm:gap-5 overflow-x-auto pb-4 no-scrollbar snap-x snap-mandatory -mx-4 px-4 scroll-px-4 sm:mx-0 sm:px-0 sm:scroll-px-0">
         {items.map((item) => {
           const isVeg = item.is_vegetarian ?? (item.tags?.toLowerCase().includes("veg") && !item.tags?.toLowerCase().includes("non"));
           const isCombo = Boolean(item.is_combo || item.tags?.toLowerCase().includes("combo"));
@@ -63,11 +63,11 @@ export function PopularDishes({
             <div
               key={item.id}
               onClick={() => onSelectDish(item)}
-              className="w-64 sm:w-72 flex-shrink-0 bg-white rounded-3xl border border-stone-200/80 shadow-card hover:shadow-cardHover hover:border-gold-400/40 hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
+              className="w-[180px] sm:w-72 flex-shrink-0 snap-start bg-white rounded-2xl sm:rounded-3xl border border-stone-200/80 shadow-card hover:shadow-cardHover hover:border-gold-400/40 hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer flex flex-col justify-between group active:scale-[0.99]"
             >
               <div>
                 {/* Photo Box with Badges */}
-                <div className="relative aspect-[4/3] w-full bg-stone-100 overflow-hidden">
+                <div className="relative aspect-[4/3] sm:aspect-[4/3] w-full bg-stone-100 overflow-hidden">
                   <Image
                     src={resolveImageUrl(item.image_url)}
                     alt={item.name}
@@ -114,7 +114,7 @@ export function PopularDishes({
                 </div>
 
                 {/* Card Body */}
-                <div className="p-4 sm:p-5 space-y-1.5">
+                <div className="p-3 sm:p-5 space-y-1 sm:space-y-1.5">
                   <div className="flex items-center justify-between">
                     {reviewsEnabled ? (
                       <div className="flex items-center gap-1 text-gold-600">
@@ -139,25 +139,25 @@ export function PopularDishes({
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-base font-bold text-brand-950 group-hover:text-gold-600 transition-colors truncate">
+                  <h3 className="font-serif text-sm sm:text-base font-bold text-brand-950 group-hover:text-gold-600 transition-colors truncate">
                     {item.name}
                   </h3>
 
-                  <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">
+                  <p className="hidden sm:block text-xs text-text-secondary line-clamp-2 leading-relaxed">
                     {item.short_description || item.description || "Freshly crafted with authentic ingredients."}
                   </p>
                 </div>
               </div>
 
               {/* Price Footer */}
-              <div className="px-4 sm:px-5 pb-4 pt-1 flex items-center justify-between border-t border-stone-100">
+              <div className="px-3 sm:px-5 pb-3 sm:pb-4 pt-1 flex items-center justify-between gap-1 border-t border-stone-100">
                 <div className="text-left">
                   {hasOffer && (
                     <span className="text-[11px] text-stone-400 line-through block leading-none font-medium">
                       {formatPrice(item.original_price!, currency)}
                     </span>
                   )}
-                  <span className="font-serif text-lg font-bold text-brand-950">
+                  <span className="font-serif text-sm sm:text-lg font-bold text-brand-950 whitespace-nowrap">
                     {formatPrice(item.price, currency)}
                   </span>
                 </div>

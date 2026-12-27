@@ -103,15 +103,16 @@ export default function TeamPage() {
   };
 
   return (
-    <AdminLayout
-      title="Team Logins"
-      subtitle="Give your staff their own login and choose what each person can manage"
-      actions={
-        <button onClick={openNew} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold">
+    <AdminLayout>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+        <div>
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brand-950 dark:text-stone-100">Team Logins</h1>
+          <p className="text-sm text-stone-500 mt-1">Give your staff their own login and choose what each person can manage.</p>
+        </div>
+        <button onClick={openNew} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold shrink-0">
           <Plus className="w-4 h-4" /> Add login
         </button>
-      }
-    >
+      </div>
       <div className="bg-white dark:bg-[#121815] rounded-3xl border border-stone-200/80 dark:border-stone-800/80 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-8 flex items-center gap-2 text-sm text-stone-500">

@@ -48,7 +48,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <div className="bg-stone-900/90 backdrop-blur-md rounded-3xl p-8 border border-stone-800 shadow-2xl space-y-6">
+      <div className="bg-stone-900/90 backdrop-blur-md rounded-3xl p-5 sm:p-8 border border-stone-800 shadow-2xl space-y-5 sm:space-y-6">
         <div>
           <h1 className="font-serif text-2xl font-bold text-stone-100">Welcome back</h1>
           <p className="text-sm text-stone-400 mt-1">
