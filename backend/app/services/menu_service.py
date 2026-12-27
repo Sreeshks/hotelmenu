@@ -1,4 +1,5 @@
 import json
+from app.core.tenant import get_tenant, set_tenant, scope_to_qr_token
 from typing import Optional, List, Tuple, Dict, Any
 from sqlalchemy.orm import Session
 from app.models.category import Category
@@ -209,6 +210,7 @@ class MenuService:
 
         # Broadcast live availability change
         await manager.broadcast(
+                restaurant_id=get_tenant(self.db),
             event="MENU_ITEM_AVAILABILITY_CHANGED",
             data={
                 "menu_item_id": updated.id,
@@ -233,9 +235,14 @@ class MenuService:
     # ------------------ CUSTOMER MENU RETRIEVAL ------------------
 
     def get_customer_menu(self, qr_token: str) -> CustomerMenuResponse:
+        # Resolve the restaurant from the scanned QR token, then scope every query to it
+        if get_tenant(self.db) is None:
+            scope_to_qr_token(self.db, qr_token)
         location = self.location_repo.get_by_qr_token(qr_token)
-        if not location:
+        if not location and get_tenant(self.db) is None:
             location = self.location_repo.get_default_location()
+        if location is not None and get_tenant(self.db) is None:
+            set_tenant(self.db, location.restaurant_id)
 
         if not location:
             raise NotFoundError(
@@ -247,7 +254,7 @@ class MenuService:
         banners = self.banner_repo.get_active_banners()
         items, _ = self.menu_item_repo.filter_items(is_active=True, limit=500)
 
-        rest_settings = settings_service.get_settings()
+        rest_settings = settings_service.get_for(self.db)
         location_info = CustomerLocationInfo(
             id=location.id,
             name=location.name or rest_settings.get("restaurant_name", "Koottu Curry Restaurant"),
@@ -382,6 +389,7 @@ class MenuService:
         # Broadcast real-time change event via WebSockets
         try:
             await manager.broadcast(
+                restaurant_id=get_tenant(self.db),
                 event="MENU_CATALOG_CLEARED",
                 data={
                     "target": target,

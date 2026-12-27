@@ -2,7 +2,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, UploadFile, File, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.core.security import get_current_admin, get_current_super_admin, hash_password
+from app.core.security import get_current_admin, get_current_super_admin, get_platform_admin, get_current_owner, require_permission, hash_password
 from app.models.admin import Admin
 from app.schemas.dashboard import DashboardStatsResponse
 from app.schemas.admin import AdminCreate, AdminResponse, ClearDataRequest, ClearDataResponse
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/admin", tags=["Admin Dashboard & Users"])
 )
 def get_dashboard_statistics(
     db: Session = Depends(get_db),
-    current_admin: Admin = Depends(get_current_admin),
+    current_admin: Admin = Depends(require_permission("dashboard")),
 ):
     service = AdminService(db)
     stats = service.get_dashboard_stats()
@@ -46,8 +46,11 @@ def list_admin_users(
     db: Session = Depends(get_db),
     current_admin: Admin = Depends(get_current_super_admin),
 ):
-    repo = AdminRepository(db)
-    admins = repo.get_all_active()
+    admins = (
+        db.query(Admin)
+        .filter(Admin.is_active == True, Admin.restaurant_id == current_admin.restaurant_id)
+        .all()
+    )
     data = [AdminResponse.model_validate(a) for a in admins]
     return ApiResponse(success=True, message="Admin users retrieved successfully", data=data)
 
@@ -73,8 +76,9 @@ def create_admin_user(
         name=data.name,
         email=data.email.lower(),
         password_hash=hash_password(data.password),
-        role=data.role,
+        role="owner" if data.role in ("owner", "super_admin", "admin") else "staff",
         is_active=data.is_active,
+        restaurant_id=current_admin.restaurant_id,
     )
     saved = repo.create(admin)
     return ApiResponse(success=True, message="Admin user created successfully", data=AdminResponse.model_validate(saved))
@@ -93,7 +97,7 @@ def delete_admin_user(
 ):
     repo = AdminRepository(db)
     admin = repo.get_by_id(id)
-    if not admin:
+    if not admin or admin.restaurant_id != current_admin.restaurant_id:
         raise NotFoundError("Admin user not found", error_code="ADMIN_NOT_FOUND")
 
     admin.is_active = False
@@ -110,7 +114,7 @@ def delete_admin_user(
 async def clear_catalog_data(
     payload: ClearDataRequest = ClearDataRequest(target="all"),
     db: Session = Depends(get_db),
-    current_admin: Admin = Depends(get_current_admin),
+    current_admin: Admin = Depends(get_current_owner),
 ):
     service = MenuService(db)
     result = await service.clear_catalog_data(target=payload.target)
@@ -148,7 +152,7 @@ async def admin_upload_image(
 )
 async def restore_backup_dump(
     file: Optional[UploadFile] = File(None),
-    current_admin: Admin = Depends(get_current_super_admin),
+    current_admin: Admin = Depends(get_platform_admin),
 ):
     from seed import restore_database_from_backup_file, execute_sql_dump_content
     try:

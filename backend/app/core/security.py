@@ -76,13 +76,44 @@ def get_current_admin(
     if not admin:
         raise UnauthorizedError("Admin user not found or inactive", error_code="ADMIN_NOT_FOUND")
 
+    # Everything this request reads or writes is limited to the admin's restaurant
+    from app.core.tenant import set_tenant
+
+    set_tenant(db, admin.restaurant_id)
     return admin
+
+
+def require_permission(permission: str):
+    """Router/endpoint dependency: the logged-in member must have access to this section."""
+
+    def checker(current_admin=Depends(get_current_admin)):
+        if permission not in current_admin.permission_list:
+            raise ForbiddenError(
+                f"You don't have access to '{permission}'. Ask the restaurant owner.",
+                error_code="PERMISSION_DENIED",
+            )
+        return current_admin
+
+    return checker
+
+
+def get_platform_admin(current_admin=Depends(get_current_admin)):
+    """Whole-database operations (SQL dump/restore) are for the platform operator only."""
+    if current_admin.role != "super_admin":
+        raise ForbiddenError("Platform administrator privileges required", error_code="PLATFORM_ADMIN_REQUIRED")
+    return current_admin
+
+
+def get_current_owner(current_admin=Depends(get_current_admin)):
+    if not current_admin.is_owner:
+        raise ForbiddenError("Only the restaurant owner can do this", error_code="OWNER_REQUIRED")
+    return current_admin
 
 
 def get_current_super_admin(
     current_admin=Depends(get_current_admin)
 ):
-    """Dependency ensuring the admin has the 'super_admin' role."""
-    if current_admin.role != "super_admin":
+    """Dependency ensuring the admin owns their restaurant (legacy name kept for existing routes)."""
+    if not current_admin.is_owner:
         raise ForbiddenError("Super admin privileges required", error_code="SUPER_ADMIN_REQUIRED")
     return current_admin

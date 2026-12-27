@@ -7,6 +7,8 @@ from app.schemas.customer_menu import CustomerMenuResponse, MenuVersionResponse
 from app.schemas.menu_item import MenuItemResponse
 from app.schemas.common import PaginatedResponse, PaginationMeta
 from app.models.menu_version import MenuVersion
+from app.core.tenant import scope_to_qr_token
+from app.services.realtime_service import menu_version_key
 from app.services.settings_service import settings_service
 from app.services.schedule_service import build_context, is_hidden, apply_to_response as apply_schedule
 
@@ -27,8 +29,11 @@ def search_dishes(
     page: int = Query(1, ge=1, description="Page number"),
     limit: int = Query(50, ge=1, le=100, description="Items per page"),
     db: Session = Depends(get_db),
+    qr_token: Optional[str] = Query(None, description="Limit results to this QR menu's restaurant"),
 ):
     keyword = (search or q or "").strip()
+    if qr_token:
+        scope_to_qr_token(db, qr_token)
     service = MenuService(db)
     skip = (page - 1) * limit
     items, total = service.menu_item_repo.filter_items(
@@ -40,7 +45,7 @@ def search_dishes(
         limit=limit,
     )
 
-    schedule = build_context(settings_service.get_settings())
+    schedule = build_context(settings_service.get_for(db))
     data = []
     for item in items:
         if is_hidden(item, schedule):
@@ -88,6 +93,7 @@ def search_dishes_by_token(
         page=page,
         limit=limit,
         db=db,
+        qr_token=qr_token,
     )
 
 
@@ -109,6 +115,7 @@ def get_customer_menu(qr_token: str, db: Session = Depends(get_db)):
     description="Returns current menu version number for fallback polling when WebSockets are unavailable.",
 )
 def get_menu_version(qr_token: str, db: Session = Depends(get_db)):
-    record = db.query(MenuVersion).filter(MenuVersion.key == "global").first()
+    rid = scope_to_qr_token(db, qr_token)
+    record = db.query(MenuVersion).filter(MenuVersion.key == menu_version_key(rid)).first()
     version = record.version if record else 1
     return MenuVersionResponse(version=version)

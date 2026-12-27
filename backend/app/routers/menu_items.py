@@ -68,7 +68,7 @@ def get_menu_items(
         limit=limit,
     )
 
-    schedule = build_context(settings_service.get_settings())
+    schedule = build_context(settings_service.get_for(db))
     data = []
     for item in items:
         if is_hidden(item, schedule):
@@ -150,7 +150,7 @@ def get_menu_item_detail(id_or_slug: str, db: Session = Depends(get_db)):
         category=CategoryResponse.model_validate(item.category) if item.category else None,
         reviews=visible_reviews,
     )
-    apply_schedule(resp, item, build_context(settings_service.get_settings()))
+    apply_schedule(resp, item, build_context(settings_service.get_for(db)))
     return ApiResponse(success=True, message="Menu item fetched successfully", data=resp)
 
 

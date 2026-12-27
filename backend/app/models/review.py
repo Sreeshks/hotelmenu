@@ -2,10 +2,11 @@ from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey, CheckConstraint
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.core.tenant import TenantMixin
 from app.models.base import TimestampMixin
 
 
-class Review(Base, TimestampMixin):
+class Review(TenantMixin, Base, TimestampMixin):
     __tablename__ = "reviews"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)

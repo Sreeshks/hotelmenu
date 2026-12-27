@@ -5,13 +5,14 @@ from fastapi import APIRouter, Depends, Query, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.core.security import get_current_admin
+from app.core.security import get_current_admin, require_permission
 from app.models.admin import Admin
 from app.models.menu_item import MenuItem
 from app.models.category import Category
 from app.schemas.common import ApiResponse
 from app.schemas.menu_item import MenuItemResponse
 from app.services.realtime_service import manager
+from app.core.tenant import get_tenant
 import re
 
 router = APIRouter(prefix="/offers", tags=["Offers & Combos"])
@@ -113,7 +114,7 @@ def get_combo_offers(
 async def set_daily_offer(
     payload: DailyOfferUpdateRequest,
     db: Session = Depends(get_db),
-    current_admin: Admin = Depends(get_current_admin),
+    current_admin: Admin = Depends(require_permission("offers")),
 ):
     item = db.query(MenuItem).filter(MenuItem.id == payload.item_id).first()
     if not item:
@@ -133,7 +134,7 @@ async def set_daily_offer(
     db.refresh(item)
     manager.increment_menu_version(db)
     try:
-        await manager.broadcast("MENU_UPDATED", {"action": "daily_offer_updated", "item_id": item.id})
+        await manager.broadcast("MENU_UPDATED", restaurant_id=get_tenant(db), data={"action": "daily_offer_updated", "item_id": item.id})
     except Exception:
         pass
 
@@ -151,7 +152,7 @@ async def set_daily_offer(
 async def remove_daily_offer(
     item_id: int,
     db: Session = Depends(get_db),
-    current_admin: Admin = Depends(get_current_admin),
+    current_admin: Admin = Depends(require_permission("offers")),
 ):
     item = db.query(MenuItem).filter(MenuItem.id == item_id).first()
     if not item:
@@ -168,7 +169,7 @@ async def remove_daily_offer(
     db.commit()
     manager.increment_menu_version(db)
     try:
-        await manager.broadcast("MENU_UPDATED", {"action": "daily_offer_removed", "item_id": item_id})
+        await manager.broadcast("MENU_UPDATED", restaurant_id=get_tenant(db), data={"action": "daily_offer_removed", "item_id": item_id})
     except Exception:
         pass
 
@@ -184,7 +185,7 @@ async def remove_daily_offer(
 async def create_combo_offer(
     payload: ComboOfferCreateRequest,
     db: Session = Depends(get_db),
-    current_admin: Admin = Depends(get_current_admin),
+    current_admin: Admin = Depends(require_permission("offers")),
 ):
     # Verify category exists
     cat = db.query(Category).filter(Category.id == payload.category_id).first()
@@ -236,7 +237,7 @@ async def create_combo_offer(
     db.refresh(combo)
     manager.increment_menu_version(db)
     try:
-        await manager.broadcast("MENU_UPDATED", {"action": "combo_created", "item_id": combo.id})
+        await manager.broadcast("MENU_UPDATED", restaurant_id=get_tenant(db), data={"action": "combo_created", "item_id": combo.id})
     except Exception:
         pass
 

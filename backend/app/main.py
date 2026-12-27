@@ -30,6 +30,10 @@ from app.routers.websocket import router as websocket_router
 from app.routers.health import router as health_router
 from app.routers.settings import public_router as settings_public_router, admin_router as settings_admin_router
 from app.routers.offers import router as offers_router
+from app.routers.team import router as team_router
+from app.core.security import require_permission
+from app.core.tenant import tenant_from_qr_header
+from fastapi import Depends
 
 
 from app.core.database import Base, engine
@@ -117,6 +121,9 @@ async def lifespan(app: FastAPI):
                         else "ALTER TABLE banners ADD COLUMN end_time VARCHAR(10)"
                     ),
                 ]
+                from app.services.tenant_bootstrap import column_statements
+
+                migration_statements += column_statements(is_postgres)
                 for stmt in migration_statements:
                     try:
                         conn.execute(text(stmt))
@@ -135,6 +142,19 @@ async def lifespan(app: FastAPI):
                 logger.info("Database auto-seeded successfully on startup.")
             except Exception as se:
                 logger.error(f"Error during startup database auto-seed: {se}")
+
+        # Attach pre-multi-tenant data to a default restaurant
+        try:
+            from app.core.database import SessionLocal
+            from app.services.tenant_bootstrap import ensure_default_restaurant
+
+            _db = SessionLocal()
+            try:
+                ensure_default_restaurant(_db)
+            finally:
+                _db.close()
+        except Exception as be:
+            logger.error(f"Error attaching existing data to default restaurant: {be}")
     except Exception as e:
         logger.error(f"Error ensuring database tables: {e}")
 
@@ -194,20 +214,21 @@ app.include_router(health_router)
 # API v1 Routers
 api_v1_prefix = settings.API_V1_STR
 app.include_router(auth_router, prefix=api_v1_prefix)
+app.include_router(team_router, prefix=api_v1_prefix)
 app.include_router(customer_menu_router, prefix=api_v1_prefix)
-app.include_router(categories_public_router, prefix=api_v1_prefix)
-app.include_router(categories_admin_router, prefix=api_v1_prefix)
-app.include_router(menu_items_public_router, prefix=api_v1_prefix)
-app.include_router(menu_items_admin_router, prefix=api_v1_prefix)
-app.include_router(banners_public_router, prefix=api_v1_prefix)
-app.include_router(banners_admin_router, prefix=api_v1_prefix)
-app.include_router(staff_public_router, prefix=api_v1_prefix)
-app.include_router(staff_admin_router, prefix=api_v1_prefix)
-app.include_router(locations_router, prefix=api_v1_prefix)
-app.include_router(reviews_public_router, prefix=api_v1_prefix)
-app.include_router(reviews_admin_router, prefix=api_v1_prefix)
+app.include_router(categories_public_router, prefix=api_v1_prefix, dependencies=[Depends(tenant_from_qr_header)])
+app.include_router(categories_admin_router, prefix=api_v1_prefix, dependencies=[Depends(require_permission("categories"))])
+app.include_router(menu_items_public_router, prefix=api_v1_prefix, dependencies=[Depends(tenant_from_qr_header)])
+app.include_router(menu_items_admin_router, prefix=api_v1_prefix, dependencies=[Depends(require_permission("menu"))])
+app.include_router(banners_public_router, prefix=api_v1_prefix, dependencies=[Depends(tenant_from_qr_header)])
+app.include_router(banners_admin_router, prefix=api_v1_prefix, dependencies=[Depends(require_permission("banners"))])
+app.include_router(staff_public_router, prefix=api_v1_prefix, dependencies=[Depends(tenant_from_qr_header)])
+app.include_router(staff_admin_router, prefix=api_v1_prefix, dependencies=[Depends(require_permission("staff"))])
+app.include_router(locations_router, prefix=api_v1_prefix, dependencies=[Depends(require_permission("locations"))])
+app.include_router(reviews_public_router, prefix=api_v1_prefix, dependencies=[Depends(tenant_from_qr_header)])
+app.include_router(reviews_admin_router, prefix=api_v1_prefix, dependencies=[Depends(require_permission("reviews"))])
 app.include_router(admin_router, prefix=api_v1_prefix)
 app.include_router(websocket_router, prefix=api_v1_prefix)
 app.include_router(settings_public_router, prefix=api_v1_prefix)
-app.include_router(settings_admin_router, prefix=api_v1_prefix)
-app.include_router(offers_router, prefix=api_v1_prefix)
+app.include_router(settings_admin_router, prefix=api_v1_prefix, dependencies=[Depends(require_permission("settings"))])
+app.include_router(offers_router, prefix=api_v1_prefix, dependencies=[Depends(tenant_from_qr_header)])

@@ -8,6 +8,14 @@ class LoginRequest(BaseModel):
     password: str = Field(..., min_length=1)
 
 
+class SignupRequest(BaseModel):
+    restaurant_name: str = Field(..., min_length=2, max_length=150)
+    name: str = Field(..., min_length=2, max_length=100)
+    email: EmailStr
+    password: str = Field(..., min_length=6, max_length=128)
+    phone: Optional[str] = Field(None, max_length=50)
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

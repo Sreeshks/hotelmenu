@@ -36,7 +36,7 @@ def submit_review(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    if not settings_service.get_settings().get("reviews_enabled", True):
+    if not settings_service.get_for(db).get("reviews_enabled", True):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Customer reviews are currently disabled by restaurant management."

@@ -1,4 +1,5 @@
 from app.models.base import TimestampMixin
+from app.models.restaurant import Restaurant
 from app.models.admin import Admin
 from app.models.category import Category
 from app.models.menu_item import MenuItem
@@ -11,6 +12,7 @@ from app.models.menu_version import MenuVersion
 
 __all__ = [
     "TimestampMixin",
+    "Restaurant",
     "Admin",
     "Category",
     "MenuItem",

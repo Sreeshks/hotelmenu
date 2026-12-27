@@ -3,12 +3,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.core.security import get_current_admin
+from app.core.security import get_current_admin, get_platform_admin
 from app.models.admin import Admin
 from app.schemas.common import ApiResponse
 from app.services.settings_service import settings_service
 from app.schemas.schedule import TimeSlot
 from app.services.realtime_service import manager
+from app.core.tenant import get_tenant, tenant_from_qr_header
 
 public_router = APIRouter(prefix="/settings", tags=["Settings"])
 admin_router = APIRouter(prefix="/admin/settings", tags=["Admin Settings"])
@@ -42,8 +43,8 @@ class SettingsUpdateRequest(BaseModel):
     summary="Get Public Restaurant Settings",
     description="Returns public restaurant settings including active currency symbol, restaurant name, and hours.",
 )
-def get_public_settings():
-    data = settings_service.get_settings()
+def get_public_settings(db: Session = Depends(get_db), _tenant=Depends(tenant_from_qr_header)):
+    data = settings_service.get_for(db)
     return ApiResponse(success=True, message="Settings retrieved successfully", data=data)
 
 
@@ -53,8 +54,8 @@ def get_public_settings():
     summary="Get Admin Restaurant Settings",
     description="Returns all configuration settings for admin management.",
 )
-def get_admin_settings(current_admin: Admin = Depends(get_current_admin)):
-    data = settings_service.get_settings()
+def get_admin_settings(db: Session = Depends(get_db), current_admin: Admin = Depends(get_current_admin)):
+    data = settings_service.get_for(db)
     return ApiResponse(success=True, message="Settings retrieved successfully", data=data)
 
 
@@ -77,11 +78,11 @@ async def update_admin_settings(
             ZoneInfo(updates["timezone"])
         except Exception:
             raise HTTPException(status_code=422, detail=f"Unknown timezone: {updates['timezone']}")
-    updated = settings_service.update_settings(updates)
+    updated = settings_service.update_for(db, updates)
     manager.increment_menu_version(db)
     try:
-        await manager.broadcast("SETTINGS_UPDATED", updated)
-        await manager.broadcast("MENU_VERSION_UPDATED", {"version": "updated"})
+        await manager.broadcast("SETTINGS_UPDATED", restaurant_id=get_tenant(db), data=updated)
+        await manager.broadcast("MENU_VERSION_UPDATED", restaurant_id=get_tenant(db), data={"version": "updated"})
     except Exception:
         pass
     return ApiResponse(success=True, message="Settings updated successfully", data=updated)
@@ -109,7 +110,7 @@ def get_database_stats(
 )
 def download_database_backup(
     db: Session = Depends(get_db),
-    current_admin: Admin = Depends(get_current_admin),
+    current_admin: Admin = Depends(get_platform_admin),
 ):
     import datetime
     from fastapi.responses import Response

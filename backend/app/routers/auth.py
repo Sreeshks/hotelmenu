@@ -1,10 +1,18 @@
+import json
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import verify_password, create_access_token, get_current_admin
-from app.core.exceptions import UnauthorizedError
+from app.core.exceptions import UnauthorizedError, ConflictError
+from app.core.security import hash_password
+from app.core.tenant import set_tenant
+from app.models.restaurant import Restaurant
+from app.schemas.location import LocationCreate
+from app.services.qr_service import QRService
+from app.utils.slug import slugify
 from app.models.admin import Admin
-from app.schemas.auth import LoginRequest, TokenResponse
+from app.schemas.auth import LoginRequest, SignupRequest, TokenResponse
 from app.schemas.admin import AdminResponse
 from app.schemas.common import ApiResponse
 
@@ -31,6 +39,55 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
         token_type="bearer",
         admin=AdminResponse.model_validate(admin),
     )
+
+
+@router.post(
+    "/signup",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a Restaurant Account",
+    description="Signs up a new business: creates the restaurant, its owner login and a first QR menu, and logs the owner in.",
+)
+def signup(data: SignupRequest, db: Session = Depends(get_db)):
+    email = data.email.lower()
+    if db.query(Admin).filter(Admin.email == email).first():
+        raise ConflictError("An account with this email already exists. Please log in.", error_code="EMAIL_EXISTS")
+
+    base_slug = slugify(data.restaurant_name) or "restaurant"
+    slug, n = base_slug, 1
+    while db.query(Restaurant).filter(Restaurant.slug == slug).first():
+        n += 1
+        slug = f"{base_slug}-{n}"
+
+    restaurant = Restaurant(
+        name=data.restaurant_name.strip(),
+        slug=slug,
+        phone=data.phone,
+        settings=json.dumps(
+            {"restaurant_name": data.restaurant_name.strip(), "phone": data.phone or "", "whatsapp_number": data.phone or ""}
+        ),
+    )
+    db.add(restaurant)
+    db.flush()
+
+    owner = Admin(
+        name=data.name.strip(),
+        email=email,
+        password_hash=hash_password(data.password),
+        role="owner",
+        restaurant_id=restaurant.id,
+        is_active=True,
+    )
+    db.add(owner)
+    db.commit()
+    db.refresh(owner)
+
+    # First QR code so the owner can share a menu right away
+    set_tenant(db, restaurant.id)
+    QRService(db).create_location(LocationCreate(name="Main Menu", location_type="RESTAURANT"))
+
+    access_token = create_access_token(data={"sub": owner.id, "role": owner.role})
+    return TokenResponse(access_token=access_token, token_type="bearer", admin=AdminResponse.model_validate(owner))
 
 
 @router.get(

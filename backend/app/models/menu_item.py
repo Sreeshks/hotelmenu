@@ -1,10 +1,11 @@
 from sqlalchemy import Column, Integer, String, Float, Boolean, Text, ForeignKey, text
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.core.tenant import TenantMixin
 from app.models.base import TimestampMixin
 
 
-class MenuItem(Base, TimestampMixin):
+class MenuItem(TenantMixin, Base, TimestampMixin):
     __tablename__ = "menu_items"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)

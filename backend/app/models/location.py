@@ -1,10 +1,11 @@
 from sqlalchemy import Column, Integer, String, Boolean
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.core.tenant import TenantMixin
 from app.models.base import TimestampMixin
 
 
-class Location(Base, TimestampMixin):
+class Location(TenantMixin, Base, TimestampMixin):
     __tablename__ = "locations"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)

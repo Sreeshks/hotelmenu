@@ -1,5 +1,6 @@
 import json
 import datetime
+from app.core.tenant import get_tenant
 from typing import Dict, Any, List, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import inspect
@@ -66,14 +67,19 @@ class BackupService:
                 "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "dialect": engine.dialect.name,
                 "version": "1.0",
-                "settings": settings_service.get_settings(),
+                "settings": settings_service.get_for(db),
             },
             "tables": {},
         }
 
         for table_name, model in self.TABLE_MODELS:
             try:
-                rows = db.query(model).all()
+                query = db.query(model)
+                if model is Admin and get_tenant(db) is not None:
+                    query = query.filter(Admin.restaurant_id == get_tenant(db))
+                elif model is MenuVersion and get_tenant(db) is not None:
+                    continue  # internal counters
+                rows = query.all()
             except Exception:
                 db.rollback()
                 continue

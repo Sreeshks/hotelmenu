@@ -1,10 +1,11 @@
 from sqlalchemy import Column, Integer, String, Float, Boolean
 from sqlalchemy.orm import relationship
 from app.core.database import Base
+from app.core.tenant import TenantMixin
 from app.models.base import TimestampMixin
 
 
-class Staff(Base, TimestampMixin):
+class Staff(TenantMixin, Base, TimestampMixin):
     __tablename__ = "staff"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)

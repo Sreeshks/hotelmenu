@@ -1,6 +1,6 @@
 import json
 import os
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 DEFAULT_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "restaurant_settings.json")
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "/app/uploads")
@@ -80,6 +80,51 @@ class SettingsService:
                 current[k] = v
         self.save_settings(current)
         return current
+
+
+    # ---- per-restaurant settings (multi-tenant) ----
+    def get_for(self, db, restaurant_id: Optional[int] = None) -> Dict[str, Any]:
+        """Settings of a restaurant (the session's tenant by default). Falls back to the legacy file."""
+        rid = restaurant_id if restaurant_id is not None else _tenant(db)
+        if rid is None:
+            return self.get_settings()
+        from app.models.restaurant import Restaurant
+
+        restaurant = db.query(Restaurant).filter(Restaurant.id == rid).first()
+        merged = DEFAULT_SETTINGS.copy()
+        if restaurant is not None:
+            merged["restaurant_name"] = restaurant.name
+            try:
+                merged.update(json.loads(restaurant.settings or "{}"))
+            except (ValueError, TypeError):
+                pass
+        return merged
+
+    def update_for(self, db, updates: Dict[str, Any], restaurant_id: Optional[int] = None) -> Dict[str, Any]:
+        rid = restaurant_id if restaurant_id is not None else _tenant(db)
+        if rid is None:
+            return self.update_settings(updates)
+        from app.models.restaurant import Restaurant
+
+        restaurant = db.query(Restaurant).filter(Restaurant.id == rid).first()
+        current = self.get_for(db, rid)
+        for k, v in updates.items():
+            if v is not None:
+                current[k] = v
+        if restaurant is not None:
+            restaurant.settings = json.dumps(current, ensure_ascii=False)
+            if updates.get("restaurant_name"):
+                restaurant.name = updates["restaurant_name"]
+            db.commit()
+        return current
+
+
+def _tenant(db) -> Optional[int]:
+    if db is None:
+        return None
+    from app.core.tenant import get_tenant
+
+    return get_tenant(db)
 
 
 settings_service = SettingsService()
