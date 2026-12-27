@@ -23,3 +23,7 @@ export const NAVIGATION_ITEMS = [
   { label: "Locations & QR", href: "/locations", icon: "QrCode" },
   { label: "Settings", href: "/settings", icon: "Settings" },
 ];
+
+export const PRODUCT_NAME = process.env.NEXT_PUBLIC_PRODUCT_NAME || "QR4 Food";
+/** Public landing page (customer frontend root) */
+export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL || CUSTOMER_MENU_URL;

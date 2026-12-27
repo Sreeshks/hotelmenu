@@ -5,15 +5,19 @@ import { useRouter, usePathname } from "next/navigation";
 import { Admin, AuthResponse } from "@/types";
 import { authService } from "@/services/auth";
 import { useToast } from "@/components/common/Toast";
+import { firstAllowedRoute } from "@/lib/permissions";
 
 interface AuthContextType {
   admin: Admin | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, pass: string) => Promise<AuthResponse>;
+  signup: (data: { restaurant_name: string; name: string; email: string; password: string; phone?: string }) => Promise<AuthResponse>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
 }
+
+const PUBLIC_PATHS = ["/login", "/signup"];
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -30,7 +34,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!token) {
         setAdmin(null);
         setIsLoading(false);
-        if (pathname !== "/login") {
+        if (!PUBLIC_PATHS.includes(pathname)) {
           router.replace("/login");
         }
         return;
@@ -53,13 +57,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await authService.login(email, pass);
       setAdmin(res.admin);
-      router.push("/dashboard");
+      router.push(firstAllowedRoute(res.admin));
       return res;
     } catch (err: any) {
       const msg = err.response?.data?.message || "Invalid email or password.";
       error(msg, "Login Failed");
       throw err;
     }
+  };
+
+  const signup: AuthContextType["signup"] = async (data) => {
+    const res = await authService.signup(data);
+    setAdmin(res.admin);
+    router.push("/dashboard");
+    return res;
   };
 
   const logout = () => {
@@ -83,6 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!admin,
         isLoading,
         login,
+        signup,
         logout,
         refreshProfile,
       }}

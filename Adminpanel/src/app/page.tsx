@@ -4,20 +4,21 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { Loader2 } from "lucide-react";
+import { firstAllowedRoute } from "@/lib/permissions";
 
 export default function RootPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, admin } = useAuth();
 
   useEffect(() => {
     if (!isLoading) {
       if (isAuthenticated) {
-        router.replace("/dashboard");
+        router.replace(firstAllowedRoute(admin));
       } else {
         router.replace("/login");
       }
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, router, admin]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-stone-900">

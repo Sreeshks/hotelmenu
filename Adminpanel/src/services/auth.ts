@@ -13,6 +13,22 @@ export const authService = {
     return data;
   },
 
+  async signup(data: {
+    restaurant_name: string;
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+  }): Promise<AuthResponse> {
+    const response = await api.post<AuthResponse>("/auth/signup", data);
+    const res = response.data;
+    if (typeof window !== "undefined") {
+      localStorage.setItem(TOKEN_STORAGE_KEY, res.access_token);
+      localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(res.admin));
+    }
+    return res;
+  },
+
   async getMe(): Promise<Admin> {
     const response = await api.get<ApiResponse<Admin>>("/auth/me");
     const admin = response.data.data;

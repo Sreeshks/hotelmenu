@@ -16,7 +16,9 @@ import {
   ExternalLink,
   Crown,
   Gift,
+  UserCog,
 } from "lucide-react";
+import { hasPermission, permissionForPath } from "@/lib/permissions";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useLiveUpdates } from "@/components/providers/WebSocketProvider";
 import { useSettings } from "@/components/providers/SettingsProvider";
@@ -36,6 +38,7 @@ const NAV_ITEMS = [
   { label: "Staff", href: "/staff", icon: Users },
   { label: "Reviews", href: "/reviews", icon: Star },
   { label: "Menu QR Code", href: "/locations", icon: QrCode },
+  { label: "Team Logins", href: "/team", icon: UserCog },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -101,7 +104,7 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
 
       {/* Navigation Menu */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => { const perm = permissionForPath(item.href); return !perm || hasPermission(admin, perm); }).map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
 

@@ -18,3 +18,7 @@ export const NAV_LINKS = [
   { id: "reviews", label: "Reviews", href: "reviews" },
   { id: "more", label: "More", href: "more" },
 ];
+
+/** SaaS product branding & admin app (owners/staff log in there) */
+export const PRODUCT_NAME = process.env.NEXT_PUBLIC_PRODUCT_NAME || "QR4 Food";
+export const ADMIN_APP_URL = (process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:3001").replace(/\/$/, "");

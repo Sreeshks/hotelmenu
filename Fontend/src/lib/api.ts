@@ -10,6 +10,18 @@ export const api = axios.create({
   },
 });
 
+// Tell the backend which restaurant's menu this is (multi-restaurant):
+// every public request carries the QR token from the current /menu/<token> page.
+api.interceptors.request.use((config) => {
+  if (typeof window !== "undefined") {
+    const match = window.location.pathname.match(/^\/menu\/([^/]+)/);
+    if (match && config.headers) {
+      config.headers["X-QR-Token"] = decodeURIComponent(match[1]);
+    }
+  }
+  return config;
+});
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {

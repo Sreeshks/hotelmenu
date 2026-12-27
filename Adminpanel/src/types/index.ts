@@ -2,8 +2,12 @@ export interface Admin {
   id: number;
   name: string;
   email: string;
-  role: "super_admin" | "admin";
+  /** owner: full access; staff: only `permissions`; super_admin/admin: legacy owners */
+  role: "owner" | "staff" | "super_admin" | "admin";
   is_active: boolean;
+  restaurant_id?: number | null;
+  restaurant?: { id: number; name: string; slug: string } | null;
+  permissions?: string[];
   created_at: string;
   updated_at: string;
 }
