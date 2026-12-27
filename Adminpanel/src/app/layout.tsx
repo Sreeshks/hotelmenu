@@ -7,7 +7,7 @@ import { WebSocketProvider } from "@/components/providers/WebSocketProvider";
 import { SettingsProvider } from "@/components/providers/SettingsProvider";
 
 export const metadata: Metadata = {
-  title: "Grand Hotel & Dining | Admin Portal",
+  title: "QR4 Food | Restaurant Admin",
   description: "Executive Management Portal for Digital Menus, Waitstaff, and Dining Feedback",
   icons: {
     icon: "/favicon.ico",
