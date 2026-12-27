@@ -20,6 +20,7 @@ from app.core.tenant import set_tenant
 from app.models.admin import Admin
 from app.models.restaurant import Restaurant
 from app.schemas.admin import AdminResponse
+from app.schemas.auth import SignupRequest
 from app.schemas.common import ApiResponse
 
 router = APIRouter(prefix="/platform", tags=["Platform Console"])
@@ -128,6 +129,15 @@ def list_restaurants(
             if needle in r.name.lower() or needle in r.slug.lower() or needle in (r.owner_email or "").lower()
         ]
     return ApiResponse(success=True, message=f"{len(rows)} restaurants", data=rows)
+
+
+@router.post("/restaurants", response_model=ApiResponse[RestaurantRow], status_code=201, summary="Create Restaurant Account")
+def create_restaurant(data: SignupRequest, db: Session = Depends(get_db), _: Admin = Depends(platform_admin)):
+    from app.routers.auth import create_restaurant_account
+
+    owner = create_restaurant_account(db, data)
+    set_tenant(db, None)
+    return ApiResponse(success=True, message="Restaurant account created", data=_row(db, _restaurant(db, owner.restaurant_id)))
 
 
 @router.patch("/restaurants/{rid}", response_model=ApiResponse[RestaurantRow], summary="Block / Unblock or Set Limits")

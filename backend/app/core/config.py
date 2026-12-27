@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
     POSTGRES_DB: Optional[str] = None
     AUTO_SEED: bool = False
+    # Public self-service signup. Off: restaurant accounts are created from the platform console.
+    ALLOW_PUBLIC_SIGNUP: bool = False
 
 
     def model_post_init(self, __context):

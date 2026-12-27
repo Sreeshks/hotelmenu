@@ -13,6 +13,7 @@ from sqlalchemy.orm import sessionmaker
 os.environ["DATABASE_URL"] = "sqlite:///./test_hotel_menu.db"
 os.environ["JWT_SECRET_KEY"] = "test_jwt_secret_key_1234567890_test_key"
 os.environ["REVIEW_COOLDOWN_SECONDS"] = "2"
+os.environ["ALLOW_PUBLIC_SIGNUP"] = "true"  # most tests create restaurants via signup
 os.environ["REVIEW_RATE_LIMIT_PER_HOUR"] = "5"
 
 from app.core.database import Base, get_db

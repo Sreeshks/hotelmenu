@@ -27,3 +27,4 @@ export const NAVIGATION_ITEMS = [
 export const PRODUCT_NAME = process.env.NEXT_PUBLIC_PRODUCT_NAME || "QR4 Food";
 /** Public landing page (customer frontend root) */
 export const LANDING_URL = process.env.NEXT_PUBLIC_LANDING_URL || CUSTOMER_MENU_URL;
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@qr4.food";

@@ -92,7 +92,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <AuthFooterLink text="New to us?" href="/signup" label="Create your restaurant account" />
+        <AuthFooterLink text="Need an account for your restaurant?" href="/signup" label="Contact us" />
       </div>
     </AuthShell>
   );

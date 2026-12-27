@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Loader2,
   LogOut,
+  Plus,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -158,6 +159,70 @@ function LimitsModal({ r, onClose, onSaved }: { r: PlatformRestaurant; onClose: 
   );
 }
 
+/* ---------------- create account ---------------- */
+function CreateRestaurantModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const { addToast } = useToast();
+  const [form, setForm] = useState({ restaurant_name: "", name: "", email: "", phone: "", password: "" });
+  const [saving, setSaving] = useState(false);
+  const valid = form.restaurant_name.trim().length >= 2 && form.name.trim().length >= 2 && form.email.includes("@") && form.password.length >= 6;
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await platformService.create({ ...form, phone: form.phone || undefined });
+      addToast({
+        type: "success",
+        title: "Account created",
+        message: `${form.restaurant_name}: owner can log in with ${form.email}.`,
+      });
+      onCreated();
+    } catch (err) {
+      addToast({ type: "error", title: "Could not create", message: errMsg(err, "Check the details.") });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const fields: [keyof typeof form, string, string][] = [
+    ["restaurant_name", "Restaurant name", "text"],
+    ["name", "Owner name", "text"],
+    ["email", "Owner email (login)", "email"],
+    ["phone", "Phone / WhatsApp (optional)", "tel"],
+    ["password", "Temporary password (min 6)", "text"],
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center" onClick={onClose}>
+      <div className="w-full sm:max-w-md bg-stone-900 border border-stone-800 rounded-t-3xl sm:rounded-3xl p-6 space-y-4" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="New restaurant">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold text-stone-100">New restaurant account</h2>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-stone-800" aria-label="Close">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="space-y-3">
+          {fields.map(([key, label, type]) => (
+            <label key={key} className="block space-y-1">
+              <span className="block text-xs font-semibold text-stone-300">{label}</span>
+              <input
+                type={type}
+                autoComplete="off"
+                value={form[key]}
+                onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                className="w-full px-3 py-2 bg-black border border-stone-800 rounded-xl text-sm text-stone-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              />
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-stone-500">A first QR menu is created automatically. Share the email and password with the owner.</p>
+        <button onClick={save} disabled={!valid || saving} className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50">
+          {saving && <Loader2 className="w-4 h-4 animate-spin" />} Create account
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- logins list ---------------- */
 function Logins({ rid }: { rid: number }) {
   const { addToast } = useToast();
@@ -208,6 +273,7 @@ function Console() {
   const [filter, setFilter] = useState<"all" | "active" | "blocked">("all");
   const [editing, setEditing] = useState<PlatformRestaurant | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [creating, setCreating] = useState(false);
 
   const { data: stats } = useQuery({ queryKey: ["platform-stats"], queryFn: platformService.stats });
   const { data: rows = [], isLoading } = useQuery({ queryKey: ["platform-restaurants", q], queryFn: () => platformService.restaurants(q) });
@@ -263,6 +329,12 @@ function Console() {
         </section>
 
         <section className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={() => setCreating(true)}
+            className="sm:order-last inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-semibold shrink-0"
+          >
+            <Plus className="w-4 h-4" /> New restaurant
+          </button>
           <label className="relative flex-1">
             <Search className="w-4 h-4 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -351,6 +423,16 @@ function Console() {
           </ul>
         )}
       </main>
+
+      {creating && (
+        <CreateRestaurantModal
+          onClose={() => setCreating(false)}
+          onCreated={() => {
+            setCreating(false);
+            refresh();
+          }}
+        />
+      )}
 
       {editing && (
         <LimitsModal

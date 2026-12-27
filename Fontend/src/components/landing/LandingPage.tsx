@@ -15,10 +15,14 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import { ADMIN_APP_URL, PRODUCT_NAME } from "@/lib/constants";
+import { ADMIN_APP_URL, CONTACT_EMAIL, CONTACT_WHATSAPP, PRODUCT_NAME } from "@/lib/constants";
 
 const LOGIN_URL = `${ADMIN_APP_URL}/login`;
-const SIGNUP_URL = `${ADMIN_APP_URL}/signup`;
+const CONTACT_URL = "#contact";
+const MAIL_URL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${PRODUCT_NAME} account for my restaurant`)}`;
+const WHATSAPP_URL = CONTACT_WHATSAPP
+  ? `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent(`Hi, I'd like a ${PRODUCT_NAME} menu for my restaurant.`)}`
+  : null;
 
 const FEATURES = [
   { icon: QrCode, title: "One scan, full menu", text: "Print a QR for every table or room. Guests open your menu instantly — no app to install." },
@@ -30,7 +34,7 @@ const FEATURES = [
 ];
 
 const STEPS = [
-  { n: "1", title: "Create your account", text: "Sign up with your restaurant name and email. Your first QR menu is ready right away." },
+  { n: "1", title: "Get your account", text: "Contact us and we set up your restaurant. Your first QR menu is ready right away." },
   { n: "2", title: "Add your dishes", text: "Categories, photos, prices, veg tags and serving times — from a laptop or your phone." },
   { n: "3", title: "Print & share the QR", text: "Put it on tables, counters or WhatsApp. Guests browse, add to cart and order." },
 ];
@@ -39,6 +43,7 @@ const FAQ = [
   { q: "Do my guests need to install anything?", a: "No. They scan the QR with the phone camera and the menu opens in the browser." },
   { q: "Can my staff update the menu without seeing everything?", a: "Yes. As the owner you add team logins and tick what each person can manage — for example only Menu Items." },
   { q: "Can dishes turn on and off by time?", a: "Yes. Set serving timings on a dish or a whole category, and opening hours for the restaurant. It switches automatically." },
+  { q: "How do I get an account?", a: "Contact us by email or WhatsApp. We create your restaurant account and send you the login." },
   { q: "I already use the menu — will my QR codes keep working?", a: "Yes. Existing QR links keep opening your menu exactly as before." },
 ];
 
@@ -116,8 +121,8 @@ export function LandingPage() {
             <a href={LOGIN_URL} className="px-3.5 py-2 rounded-xl text-sm font-semibold text-white hover:bg-white/10">
               Log in
             </a>
-            <a href={SIGNUP_URL} className="px-4 py-2 rounded-xl text-sm font-bold bg-gold-400 hover:bg-gold-300 text-brand-950">
-              Sign up
+            <a href={CONTACT_URL} className="px-4 py-2 rounded-xl text-sm font-bold bg-gold-400 hover:bg-gold-300 text-brand-950">
+              Contact us
             </a>
           </div>
         </div>
@@ -139,8 +144,8 @@ export function LandingPage() {
               your phone — and your staff get their own logins.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-              <a href={SIGNUP_URL} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold bg-gold-400 hover:bg-gold-300 text-brand-950 shadow-lg shadow-gold-500/20">
-                Create free account <ArrowRight className="w-4 h-4" />
+              <a href={CONTACT_URL} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold bg-gold-400 hover:bg-gold-300 text-brand-950 shadow-lg shadow-gold-500/20">
+                Get your QR menu <ArrowRight className="w-4 h-4" />
               </a>
               <a href={LOGIN_URL} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-semibold border border-white/20 hover:bg-white/10">
                 I already have an account
@@ -207,7 +212,7 @@ export function LandingPage() {
             <p className="text-xs font-bold uppercase tracking-widest text-gold-600">Owner & staff accounts</p>
             <h2 className="font-serif text-[1.7rem] leading-tight sm:text-4xl font-bold text-brand-950">Your team, your rules</h2>
             <p className="text-stone-600">
-              Sign up once as the owner. Then add logins for your staff with their own email and choose exactly what they can touch —
+              As the owner you get the main login. Then add logins for your staff with their own email and choose exactly what they can touch —
               a cashier who only updates stock, a manager who runs offers, or a chef who adds new dishes.
             </p>
             <ul className="space-y-2.5 text-sm text-stone-700">
@@ -275,20 +280,34 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="px-4 sm:px-6 pb-12 sm:pb-20">
+      {/* Contact (accounts are created by the platform team) */}
+      <section id="contact" className="px-4 sm:px-6 pb-12 sm:pb-20 scroll-mt-20">
         <div className="max-w-5xl mx-auto rounded-[2rem] bg-gradient-to-br from-brand-900 to-brand-950 text-white px-6 py-10 sm:p-14 text-center relative overflow-hidden">
           <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-gold-500/20 blur-3xl" />
           <h2 className="relative font-serif text-[1.6rem] leading-tight sm:text-4xl font-bold">Put your menu in your guests&apos; hands today</h2>
-          <p className="relative text-stone-300 mt-3">Create your account, add a few dishes and print your first QR code.</p>
+          <p className="relative text-stone-300 mt-3">Talk to us and we&apos;ll set up your restaurant account. Then add your dishes and print your QR code.</p>
           <div className="relative mt-7 flex flex-col sm:flex-row gap-3 justify-center">
-            <a href={SIGNUP_URL} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold bg-gold-400 hover:bg-gold-300 text-brand-950">
-              Sign up free <ArrowRight className="w-4 h-4" />
+            <a href={WHATSAPP_URL || MAIL_URL} className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-bold bg-gold-400 hover:bg-gold-300 text-brand-950">
+              {WHATSAPP_URL ? "Chat on WhatsApp" : "Email us"} <ArrowRight className="w-4 h-4" />
             </a>
             <a href={LOGIN_URL} className="inline-flex items-center justify-center px-6 py-3.5 rounded-2xl font-semibold border border-white/20 hover:bg-white/10">
               Log in
             </a>
           </div>
+          <p className="relative mt-6 text-sm text-stone-300">
+            Email{" "}
+            <a href={MAIL_URL} className="font-semibold text-gold-300 underline underline-offset-4">
+              {CONTACT_EMAIL}
+            </a>
+            {WHATSAPP_URL && (
+              <>
+                {" "}· WhatsApp{" "}
+                <a href={WHATSAPP_URL} className="font-semibold text-gold-300 underline underline-offset-4">
+                  +{CONTACT_WHATSAPP}
+                </a>
+              </>
+            )}
+          </p>
         </div>
       </section>
 

@@ -73,3 +73,32 @@ def test_disable_single_login(client: TestClient, admin_headers):
     assert [u["id"] for u in users] == [admin["id"]]
     assert client.patch(f"/api/v1/platform/users/{admin['id']}", json={"is_active": False}, headers=admin_headers).status_code == 200
     assert client.get("/api/v1/admin/menu-items", headers=h).status_code == 401
+
+
+def test_public_signup_can_be_disabled(client: TestClient, monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "ALLOW_PUBLIC_SIGNUP", False)
+    r = client.post("/api/v1/auth/signup", json={"restaurant_name": "Closed Cafe", "name": "Owner", "email": "nope@example.com", "password": "secret123"})
+    assert r.status_code == 403 and r.json()["error_code"] == "SIGNUP_DISABLED"
+
+
+def test_platform_creates_restaurant_account(client: TestClient, admin_headers):
+    email = f"made-{uuid.uuid4().hex[:8]}@example.com"
+    r = client.post(
+        "/api/v1/platform/restaurants",
+        json={"restaurant_name": "Console Made", "name": "New Owner", "email": email, "password": "secret123"},
+        headers=admin_headers,
+    )
+    assert r.status_code == 201, r.text
+    assert r.json()["data"]["owner_email"] == email
+    login = client.post("/api/v1/auth/login", json={"email": email, "password": "secret123"})
+    assert login.status_code == 200
+    h = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert len(client.get("/api/v1/admin/locations", headers=h).json()["data"]) == 1
+    dup = client.post(
+        "/api/v1/platform/restaurants",
+        json={"restaurant_name": "Again", "name": "New Owner", "email": email, "password": "secret123"},
+        headers=admin_headers,
+    )
+    assert dup.status_code == 409

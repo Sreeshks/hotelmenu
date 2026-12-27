@@ -60,6 +60,8 @@ services:
         - NEXT_PUBLIC_WS_URL=${NEXT_PUBLIC_WS_URL:-ws://localhost:8000/api/v1/ws}
         - NEXT_PUBLIC_BACKEND_URL=${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8000}
         - NEXT_PUBLIC_ADMIN_URL=${NEXT_PUBLIC_ADMIN_URL:-https://admin.qr4.food}
+        - NEXT_PUBLIC_CONTACT_EMAIL=${NEXT_PUBLIC_CONTACT_EMAIL:-}
+        - NEXT_PUBLIC_CONTACT_WHATSAPP=${NEXT_PUBLIC_CONTACT_WHATSAPP:-}
     restart: always
     ports:
       - "${FRONTEND_PORT:-3002}:3000"
@@ -78,6 +80,7 @@ services:
         - NEXT_PUBLIC_BACKEND_URL=${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8000}
         - NEXT_PUBLIC_CUSTOMER_MENU_URL=${NEXT_PUBLIC_CUSTOMER_MENU_URL:-https://menu.orcux.co.in}
         - NEXT_PUBLIC_LANDING_URL=${NEXT_PUBLIC_LANDING_URL:-}
+        - NEXT_PUBLIC_CONTACT_EMAIL=${NEXT_PUBLIC_CONTACT_EMAIL:-}
     restart: always
     ports:
       - "${ADMIN_PORT:-3001}:3000"

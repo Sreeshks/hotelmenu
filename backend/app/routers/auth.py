@@ -52,9 +52,24 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
     description="Signs up a new business: creates the restaurant, its owner login and a first QR menu, and logs the owner in.",
 )
 def signup(data: SignupRequest, db: Session = Depends(get_db)):
+    from app.core.config import settings
+    from app.core.exceptions import ForbiddenError
+
+    if not settings.ALLOW_PUBLIC_SIGNUP:
+        raise ForbiddenError(
+            "New accounts are created by the administrator. Please contact us to get started.",
+            error_code="SIGNUP_DISABLED",
+        )
+    owner = create_restaurant_account(db, data)
+    access_token = create_access_token(data={"sub": owner.id, "role": owner.role})
+    return TokenResponse(access_token=access_token, token_type="bearer", admin=AdminResponse.model_validate(owner))
+
+
+def create_restaurant_account(db: Session, data: SignupRequest) -> Admin:
+    """Create a restaurant, its owner login and a first QR menu. Used by signup and the platform console."""
     email = data.email.lower()
     if db.query(Admin).filter(Admin.email == email).first():
-        raise ConflictError("An account with this email already exists. Please log in.", error_code="EMAIL_EXISTS")
+        raise ConflictError("An account with this email already exists.", error_code="EMAIL_EXISTS")
 
     base_slug = slugify(data.restaurant_name) or "restaurant"
     slug, n = base_slug, 1
@@ -86,11 +101,12 @@ def signup(data: SignupRequest, db: Session = Depends(get_db)):
     db.refresh(owner)
 
     # First QR code so the owner can share a menu right away
+    previous = db.info.get("restaurant_id")
     set_tenant(db, restaurant.id)
     QRService(db).create_location(LocationCreate(name="Main Menu", location_type="RESTAURANT"))
-
-    access_token = create_access_token(data={"sub": owner.id, "role": owner.role})
-    return TokenResponse(access_token=access_token, token_type="bearer", admin=AdminResponse.model_validate(owner))
+    set_tenant(db, previous)
+    db.refresh(owner)
+    return owner
 
 
 @router.get(

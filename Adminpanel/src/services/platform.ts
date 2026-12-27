@@ -43,6 +43,9 @@ export const platformService = {
   async restaurants(q?: string): Promise<PlatformRestaurant[]> {
     return (await api.get<ApiResponse<PlatformRestaurant[]>>("/platform/restaurants", { params: q ? { q } : {} })).data.data;
   },
+  async create(data: { restaurant_name: string; name: string; email: string; password: string; phone?: string }): Promise<PlatformRestaurant> {
+    return (await api.post<ApiResponse<PlatformRestaurant>>("/platform/restaurants", data)).data.data;
+  },
   async update(id: number, patch: RestaurantPatch): Promise<PlatformRestaurant> {
     return (await api.patch<ApiResponse<PlatformRestaurant>>(`/platform/restaurants/${id}`, patch)).data.data;
   },
