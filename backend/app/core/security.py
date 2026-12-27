@@ -76,11 +76,25 @@ def get_current_admin(
     if not admin:
         raise UnauthorizedError("Admin user not found or inactive", error_code="ADMIN_NOT_FOUND")
 
+    ensure_not_blocked(admin)
+
     # Everything this request reads or writes is limited to the admin's restaurant
     from app.core.tenant import set_tenant
 
     set_tenant(db, admin.restaurant_id)
     return admin
+
+
+def ensure_not_blocked(admin) -> None:
+    """A restaurant blocked from the platform console cannot use the admin panel."""
+    if admin.role == "super_admin":
+        return
+    restaurant = getattr(admin, "restaurant", None)
+    if restaurant is not None and not restaurant.is_active:
+        raise UnauthorizedError(
+            "This restaurant account has been suspended. Please contact support.",
+            error_code="ACCOUNT_SUSPENDED",
+        )
 
 
 def require_permission(permission: str):

@@ -1,5 +1,6 @@
 import json
 from app.core.tenant import get_tenant, set_tenant, scope_to_qr_token
+from app.core.limits import check_limit
 from typing import Optional, List, Tuple, Dict, Any
 from sqlalchemy.orm import Session
 from app.models.category import Category
@@ -32,6 +33,7 @@ class MenuService:
     # ------------------ CATEGORIES ------------------
 
     def create_category(self, data: CategoryCreate) -> Category:
+        check_limit(self.db, "categories")
         slug = data.slug or slugify(data.name)
         existing = self.category_repo.get_by_slug(slug)
         if existing:
@@ -101,6 +103,7 @@ class MenuService:
     # ------------------ MENU ITEMS ------------------
 
     def create_menu_item(self, data: MenuItemCreate) -> MenuItem:
+        check_limit(self.db, "products")
         # Validate category exists
         cat = self.category_repo.get_by_id(data.category_id)
         if not cat:
@@ -243,6 +246,12 @@ class MenuService:
             location = self.location_repo.get_default_location()
         if location is not None and get_tenant(self.db) is None:
             set_tenant(self.db, location.restaurant_id)
+        if location is not None and location.restaurant_id is not None:
+            from app.models.restaurant import Restaurant
+
+            owner = self.db.query(Restaurant).filter(Restaurant.id == location.restaurant_id).first()
+            if owner is not None and not owner.is_active:
+                raise NotFoundError("Menu is currently unavailable", error_code="RESTAURANT_SUSPENDED")
 
         if not location:
             raise NotFoundError(

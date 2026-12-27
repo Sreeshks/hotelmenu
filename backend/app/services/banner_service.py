@@ -13,6 +13,9 @@ class BannerService:
         self.banner_repo = BannerRepository(db)
 
     def create_banner(self, data: BannerCreate) -> Banner:
+        from app.core.limits import check_limit
+
+        check_limit(self.db, "banners")
         banner = Banner(
             title=data.title,
             subtitle=data.subtitle,

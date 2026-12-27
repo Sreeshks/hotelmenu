@@ -32,6 +32,9 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 
     if not admin.is_active:
         raise UnauthorizedError("Admin account is deactivated", error_code="ACCOUNT_DEACTIVATED")
+    from app.core.security import ensure_not_blocked
+
+    ensure_not_blocked(admin)
 
     access_token = create_access_token(data={"sub": admin.id, "role": admin.role})
     return TokenResponse(

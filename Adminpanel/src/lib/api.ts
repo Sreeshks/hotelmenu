@@ -30,7 +30,7 @@ api.interceptors.response.use(
       if (typeof window !== "undefined") {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
         localStorage.removeItem(ADMIN_STORAGE_KEY);
-        if (!["/login", "/signup"].includes(window.location.pathname)) {
+        if (!["/login", "/signup", "/console"].includes(window.location.pathname)) {
           window.location.href = "/login";
         }
       }

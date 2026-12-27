@@ -17,6 +17,7 @@ import {
   Crown,
   Gift,
   UserCog,
+  Terminal,
 } from "lucide-react";
 import { hasPermission, permissionForPath } from "@/lib/permissions";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -149,6 +150,16 @@ export function Sidebar({ onCloseMobile }: SidebarProps) {
           </a>
         </div>
       </nav>
+
+      {admin?.role === "super_admin" && (
+        <Link
+          href="/console"
+          onClick={onCloseMobile}
+          className="mx-4 mb-3 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-200 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20"
+        >
+          <Terminal className="w-4 h-4" /> Platform Console
+        </Link>
+      )}
 
       {/* Bottom Profile & Logout */}
       <div className="p-4 border-t border-brand-850 dark:border-white/[0.08] bg-brand-900/90 dark:bg-[#070a0e] flex items-center justify-between gap-3">

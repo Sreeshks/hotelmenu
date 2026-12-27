@@ -212,6 +212,9 @@ async def create_combo_offer(
     if not orig_price and payload.combo_items:
         orig_price = sum(float(ci.get("price", 0)) * int(ci.get("quantity", 1)) for ci in payload.combo_items)
 
+    from app.core.limits import check_limit
+
+    check_limit(db, "products")
     combo = MenuItem(
         category_id=cat.id,
         name=payload.name,

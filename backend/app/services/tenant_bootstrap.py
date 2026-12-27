@@ -25,6 +25,12 @@ def column_statements(is_postgres: bool):
             if is_postgres
             else f"ALTER TABLE {table} ADD COLUMN restaurant_id INTEGER"
         )
+    for col in ("max_products", "max_categories", "max_banners", "max_team_members"):
+        out.append(
+            f"ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS {col} INTEGER"
+            if is_postgres
+            else f"ALTER TABLE restaurants ADD COLUMN {col} INTEGER"
+        )
     out.append(
         "ALTER TABLE admins ADD COLUMN IF NOT EXISTS permissions TEXT"
         if is_postgres

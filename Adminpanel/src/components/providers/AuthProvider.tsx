@@ -17,7 +17,7 @@ interface AuthContextType {
   refreshProfile: () => Promise<void>;
 }
 
-const PUBLIC_PATHS = ["/login", "/signup"];
+const PUBLIC_PATHS = ["/login", "/signup", "/console"];
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, ForbiddenError, NotFoundError
+from app.core.limits import check_limit
 from app.core.permissions import ALL_PERMISSIONS, DEFAULT_STAFF_PERMISSIONS
 from app.core.security import hash_password, require_permission
 from app.models.admin import Admin
@@ -42,6 +43,7 @@ def list_team(db: Session = Depends(get_db), current: Admin = Depends(require_pe
 def add_member(data: TeamMemberCreate, db: Session = Depends(get_db), current: Admin = Depends(require_permission("team"))):
     if data.role == "owner" and not current.is_owner:
         raise ForbiddenError("Only an owner can add another owner", error_code="OWNER_REQUIRED")
+    check_limit(db, "team", current.restaurant_id)
     email = data.email.lower()
     if db.query(Admin).filter(Admin.email == email).first():
         raise ConflictError(f"Email '{email}' is already registered", error_code="EMAIL_EXISTS")

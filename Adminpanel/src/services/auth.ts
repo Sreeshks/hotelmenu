@@ -42,7 +42,7 @@ export const authService = {
     if (typeof window !== "undefined") {
       localStorage.removeItem(TOKEN_STORAGE_KEY);
       localStorage.removeItem(ADMIN_STORAGE_KEY);
-      window.location.href = "/login";
+      window.location.href = window.location.pathname === "/console" ? "/console" : "/login";
     }
   },
 
