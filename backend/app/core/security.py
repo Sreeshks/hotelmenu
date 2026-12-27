@@ -111,6 +111,20 @@ def require_permission(permission: str):
     return checker
 
 
+def require_platform(permission: str):
+    """Console endpoints: a platform staff login holding this right; queries see all restaurants."""
+
+    def checker(current_admin=Depends(get_current_admin), db: Session = Depends(get_db)):
+        if permission not in current_admin.platform_permission_list:
+            raise ForbiddenError("You don't have this console permission", error_code="PLATFORM_PERMISSION_DENIED")
+        from app.core.tenant import set_tenant
+
+        set_tenant(db, None)
+        return current_admin
+
+    return checker
+
+
 def get_platform_admin(current_admin=Depends(get_current_admin)):
     """Whole-database operations (SQL dump/restore) are for the platform operator only."""
     if current_admin.role != "super_admin":

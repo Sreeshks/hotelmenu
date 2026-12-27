@@ -56,3 +56,99 @@ export const platformService = {
     return (await api.patch<ApiResponse<Admin>>(`/platform/users/${id}`, { is_active })).data.data;
   },
 };
+
+export interface RequestComment {
+  id: number;
+  body: string;
+  author_name?: string | null;
+  created_at: string;
+}
+
+export interface PlatformRequest {
+  id: number;
+  kind: "new_account" | "requirement";
+  status: "pending" | "approved" | "rejected" | "done";
+  title?: string | null;
+  restaurant_name?: string | null;
+  contact_name?: string | null;
+  contact_email?: string | null;
+  contact_phone?: string | null;
+  notes?: string | null;
+  restaurant_id?: number | null;
+  created_by_name?: string | null;
+  created_by_id?: number | null;
+  reviewed_by_name?: string | null;
+  review_note?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+  comments: RequestComment[];
+  temporary_password?: string | null;
+}
+
+export interface RequestInput {
+  kind: "new_account" | "requirement";
+  title?: string;
+  restaurant_name?: string;
+  contact_name?: string;
+  contact_email?: string;
+  contact_phone?: string;
+  notes?: string;
+  restaurant_id?: number;
+}
+
+export const requestService = {
+  async list(status?: string): Promise<PlatformRequest[]> {
+    return (await api.get<ApiResponse<PlatformRequest[]>>("/platform/requests", { params: status ? { status } : {} })).data.data;
+  },
+  async summary(): Promise<{ pending: number }> {
+    return (await api.get<ApiResponse<{ pending: number }>>("/platform/requests/summary")).data.data;
+  },
+  async create(data: RequestInput): Promise<PlatformRequest> {
+    return (await api.post<ApiResponse<PlatformRequest>>("/platform/requests", data)).data.data;
+  },
+  async comment(id: number, body: string): Promise<PlatformRequest> {
+    return (await api.post<ApiResponse<PlatformRequest>>(`/platform/requests/${id}/comments`, { body })).data.data;
+  },
+  async review(id: number, action: "approve" | "reject" | "done", note?: string): Promise<PlatformRequest> {
+    return (await api.post<ApiResponse<PlatformRequest>>(`/platform/requests/${id}/review`, { action, note })).data.data;
+  },
+  async restaurantOptions(): Promise<{ id: number; name: string }[]> {
+    return (await api.get<ApiResponse<{ id: number; name: string }[]>>("/platform/restaurants/options")).data.data;
+  },
+};
+
+export interface ConsoleUserInput {
+  name: string;
+  email: string;
+  password: string;
+  role: "sales" | "technical";
+  permissions: string[];
+}
+
+export const consoleTeamService = {
+  async list(): Promise<Admin[]> {
+    return (await api.get<ApiResponse<Admin[]>>("/platform/team")).data.data;
+  },
+  async create(data: ConsoleUserInput): Promise<Admin> {
+    return (await api.post<ApiResponse<Admin>>("/platform/team", data)).data.data;
+  },
+  async update(id: number, data: Partial<ConsoleUserInput> & { is_active?: boolean }): Promise<Admin> {
+    return (await api.put<ApiResponse<Admin>>(`/platform/team/${id}`, data)).data.data;
+  },
+  async remove(id: number): Promise<void> {
+    await api.delete(`/platform/team/${id}`);
+  },
+};
+
+export const PLATFORM_PERMISSION_LABELS: Record<string, { label: string; hint: string }> = {
+  "requests.create": { label: "Raise requests", hint: "New accounts and requirements" },
+  "requests.view": { label: "See all requests", hint: "Otherwise only their own" },
+  "requests.approve": { label: "Approve requests", hint: "Approve, reject, mark done" },
+  "restaurants.manage": { label: "Manage restaurants", hint: "Create, block, set limits" },
+  "users.manage": { label: "Manage console team", hint: "Add sales / technical users" },
+};
+
+export const ROLE_PRESETS: Record<"sales" | "technical", string[]> = {
+  sales: ["requests.create"],
+  technical: ["requests.view", "requests.approve", "restaurants.manage"],
+};

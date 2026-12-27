@@ -9,6 +9,7 @@ from app.models.location import Location
 from app.models.qr_code import QRCode
 from app.models.review import Review, ReviewImage
 from app.models.menu_version import MenuVersion
+from app.models.account_request import AccountRequest, RequestComment
 
 __all__ = [
     "TimestampMixin",
@@ -23,4 +24,6 @@ __all__ = [
     "Review",
     "ReviewImage",
     "MenuVersion",
+    "AccountRequest",
+    "RequestComment",
 ]

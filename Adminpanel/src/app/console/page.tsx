@@ -21,7 +21,9 @@ import {
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useToast } from "@/components/common/Toast";
 import { authService } from "@/services/auth";
-import { platformService, PlatformRestaurant, RestaurantPatch } from "@/services/platform";
+import { platformService, PlatformRestaurant, RestaurantPatch, requestService } from "@/services/platform";
+import { RequestsTab } from "@/components/console/RequestsTab";
+import { ConsoleTeamTab } from "@/components/console/ConsoleTeamTab";
 import { PRODUCT_NAME } from "@/lib/constants";
 
 const LIMITS: { key: keyof RestaurantPatch & `max_${string}`; usage: keyof PlatformRestaurant["usage"]; label: string }[] = [
@@ -265,8 +267,7 @@ function Logins({ rid }: { rid: number }) {
 }
 
 /* ---------------- console ---------------- */
-function Console() {
-  const { admin, logout } = useAuth();
+function RestaurantsTab() {
   const { addToast } = useToast();
   const queryClient = useQueryClient();
   const [q, setQ] = useState("");
@@ -297,22 +298,8 @@ function Console() {
 
   return (
     <div className="min-h-screen bg-[#07090c] text-stone-100">
-      <header className="sticky top-0 z-30 bg-[#07090c]/90 backdrop-blur border-b border-stone-800">
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Terminal className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span className="font-semibold truncate">{PRODUCT_NAME} Console</span>
-          </div>
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="hidden sm:inline text-xs text-stone-400 truncate">{admin?.email}</span>
-            <button onClick={logout} className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-stone-700 hover:bg-stone-800">
-              <LogOut className="w-3.5 h-3.5" /> Log out
-            </button>
-          </div>
-        </div>
-      </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-5">
+      <div className="space-y-5">
         <section className="grid grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3">
           {[
             ["Restaurants", stats?.restaurants],
@@ -422,7 +409,7 @@ function Console() {
             ))}
           </ul>
         )}
-      </main>
+      </div>
 
       {creating && (
         <CreateRestaurantModal
@@ -458,13 +445,13 @@ export default function ConsolePage() {
     );
   }
   if (!admin) return <ConsoleLogin />;
-  if (admin.role !== "super_admin") {
+  if (!(admin.platform_permissions || []).length && admin.role !== "super_admin") {
     return (
       <div className="min-h-screen bg-[#07090c] text-stone-100 flex items-center justify-center p-4">
         <div className="max-w-sm text-center space-y-3">
           <ShieldCheck className="w-10 h-10 mx-auto text-stone-500" />
-          <h1 className="font-semibold">Platform administrators only</h1>
-          <p className="text-sm text-stone-400">You are logged in as {admin.email}, which is a restaurant login.</p>
+          <h1 className="font-semibold">Console team only</h1>
+          <p className="text-sm text-stone-400">You are logged in as {admin.email}, which is not a console login.</p>
           <button onClick={logout} className="px-4 py-2 rounded-xl bg-emerald-500 text-black text-sm font-semibold">
             Log in with another account
           </button>
@@ -473,4 +460,65 @@ export default function ConsolePage() {
     );
   }
   return <Console />;
+}
+
+/* ---------------- shell with tabs ---------------- */
+type Tab = "requests" | "restaurants" | "team";
+
+function Console() {
+  const { admin, logout } = useAuth();
+  const perms = admin?.platform_permissions || [];
+  const tabs: { id: Tab; label: string; show: boolean }[] = [
+    { id: "requests", label: "Requests", show: perms.some((p) => p.startsWith("requests.")) },
+    { id: "restaurants", label: "Restaurants", show: perms.includes("restaurants.manage") },
+    { id: "team", label: "Console team", show: perms.includes("users.manage") },
+  ];
+  const visible = tabs.filter((t) => t.show);
+  const [tab, setTab] = useState<Tab>(visible[0]?.id || "requests");
+  const { data: summary } = useQuery({
+    queryKey: ["platform-requests-summary"],
+    queryFn: requestService.summary,
+    enabled: perms.some((p) => p.startsWith("requests.")),
+    refetchInterval: 30000,
+  });
+
+  return (
+    <div className="min-h-screen bg-[#07090c] text-stone-100">
+      <header className="sticky top-0 z-30 bg-[#07090c]/90 backdrop-blur border-b border-stone-800">
+        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Terminal className="w-5 h-5 text-emerald-400 shrink-0" />
+            <span className="font-semibold truncate">{PRODUCT_NAME} Console</span>
+          </div>
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="hidden sm:inline text-xs text-stone-400 truncate">
+              {admin?.email} · {admin?.role === "super_admin" ? "main admin" : admin?.role}
+            </span>
+            <button onClick={logout} className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-stone-700 hover:bg-stone-800">
+              <LogOut className="w-3.5 h-3.5" /> Log out
+            </button>
+          </div>
+        </div>
+        <nav className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto">
+          {visible.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`relative px-3 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 ${tab === t.id ? "border-emerald-400 text-white" : "border-transparent text-stone-400 hover:text-stone-200"}`}
+            >
+              {t.label}
+              {t.id === "requests" && !!summary?.pending && (
+                <span className="ml-1.5 text-[10px] font-bold bg-amber-400 text-black rounded-full px-1.5 py-0.5">{summary.pending}</span>
+              )}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main className="max-w-6xl mx-auto px-4 py-6">
+        {tab === "requests" && <RequestsTab />}
+        {tab === "restaurants" && <RestaurantsTab />}
+        {tab === "team" && <ConsoleTeamTab />}
+      </main>
+    </div>
+  );
 }

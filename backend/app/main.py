@@ -32,6 +32,8 @@ from app.routers.settings import public_router as settings_public_router, admin_
 from app.routers.offers import router as offers_router
 from app.routers.team import router as team_router
 from app.routers.platform import router as platform_router
+from app.routers.platform_requests import router as platform_requests_router
+from app.routers.platform_team import router as platform_team_router
 from app.core.security import require_permission
 from app.core.tenant import tenant_from_qr_header
 from fastapi import Depends
@@ -216,6 +218,8 @@ app.include_router(health_router)
 api_v1_prefix = settings.API_V1_STR
 app.include_router(auth_router, prefix=api_v1_prefix)
 app.include_router(team_router, prefix=api_v1_prefix)
+app.include_router(platform_requests_router, prefix=api_v1_prefix)
+app.include_router(platform_team_router, prefix=api_v1_prefix)
 app.include_router(platform_router, prefix=api_v1_prefix)
 app.include_router(customer_menu_router, prefix=api_v1_prefix)
 app.include_router(categories_public_router, prefix=api_v1_prefix, dependencies=[Depends(tenant_from_qr_header)])

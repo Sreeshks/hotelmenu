@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.exceptions import ForbiddenError, NotFoundError
 from app.core.limits import usage
-from app.core.security import get_platform_admin
+from app.core.security import get_platform_admin, require_platform
 from app.core.tenant import set_tenant
 from app.models.admin import Admin
 from app.models.restaurant import Restaurant
@@ -99,7 +99,7 @@ def _restaurant(db: Session, rid: int) -> Restaurant:
 
 
 @router.get("/stats", response_model=ApiResponse[PlatformStats], summary="Platform Totals")
-def stats(db: Session = Depends(get_db), _: Admin = Depends(platform_admin)):
+def stats(db: Session = Depends(get_db), _: Admin = Depends(require_platform("restaurants.manage"))):
     from app.models.menu_item import MenuItem
 
     total = db.query(Restaurant).count()
@@ -114,11 +114,22 @@ def stats(db: Session = Depends(get_db), _: Admin = Depends(platform_admin)):
     return ApiResponse(success=True, message="Platform stats", data=data)
 
 
+class RestaurantOption(BaseModel):
+    id: int
+    name: str
+
+
+@router.get("/restaurants/options", response_model=ApiResponse[List[RestaurantOption]], summary="Restaurant Names (for requests)")
+def restaurant_options(db: Session = Depends(get_db), _: Admin = Depends(require_platform("requests.create"))):
+    rows = db.query(Restaurant.id, Restaurant.name).order_by(Restaurant.name).all()
+    return ApiResponse(success=True, message="Options", data=[RestaurantOption(id=i, name=n) for i, n in rows])
+
+
 @router.get("/restaurants", response_model=ApiResponse[List[RestaurantRow]], summary="List Restaurants")
 def list_restaurants(
     q: Optional[str] = Query(None, description="Search by restaurant name, slug or owner email"),
     db: Session = Depends(get_db),
-    _: Admin = Depends(platform_admin),
+    _: Admin = Depends(require_platform("restaurants.manage")),
 ):
     restaurants = db.query(Restaurant).order_by(Restaurant.created_at.desc(), Restaurant.id.desc()).all()
     rows = [_row(db, r) for r in restaurants]
@@ -132,7 +143,7 @@ def list_restaurants(
 
 
 @router.post("/restaurants", response_model=ApiResponse[RestaurantRow], status_code=201, summary="Create Restaurant Account")
-def create_restaurant(data: SignupRequest, db: Session = Depends(get_db), _: Admin = Depends(platform_admin)):
+def create_restaurant(data: SignupRequest, db: Session = Depends(get_db), _: Admin = Depends(require_platform("restaurants.manage"))):
     from app.routers.auth import create_restaurant_account
 
     owner = create_restaurant_account(db, data)
@@ -141,7 +152,7 @@ def create_restaurant(data: SignupRequest, db: Session = Depends(get_db), _: Adm
 
 
 @router.patch("/restaurants/{rid}", response_model=ApiResponse[RestaurantRow], summary="Block / Unblock or Set Limits")
-def update_restaurant(rid: int, data: RestaurantUpdate, db: Session = Depends(get_db), me: Admin = Depends(platform_admin)):
+def update_restaurant(rid: int, data: RestaurantUpdate, db: Session = Depends(get_db), me: Admin = Depends(require_platform("restaurants.manage"))):
     r = _restaurant(db, rid)
     changes = data.model_dump(exclude_unset=True)
     if changes.get("is_active") is False and me.restaurant_id == r.id:
@@ -154,14 +165,14 @@ def update_restaurant(rid: int, data: RestaurantUpdate, db: Session = Depends(ge
 
 
 @router.get("/restaurants/{rid}/users", response_model=ApiResponse[List[AdminResponse]], summary="Logins of a Restaurant")
-def restaurant_users(rid: int, db: Session = Depends(get_db), _: Admin = Depends(platform_admin)):
+def restaurant_users(rid: int, db: Session = Depends(get_db), _: Admin = Depends(require_platform("restaurants.manage"))):
     _restaurant(db, rid)
     users = db.query(Admin).filter(Admin.restaurant_id == rid).order_by(Admin.id).all()
     return ApiResponse(success=True, message="Logins", data=[AdminResponse.model_validate(u) for u in users])
 
 
 @router.patch("/users/{uid}", response_model=ApiResponse[AdminResponse], summary="Enable / Disable a Login")
-def update_user(uid: int, data: UserUpdate, db: Session = Depends(get_db), me: Admin = Depends(platform_admin)):
+def update_user(uid: int, data: UserUpdate, db: Session = Depends(get_db), me: Admin = Depends(require_platform("restaurants.manage"))):
     user = db.query(Admin).filter(Admin.id == uid).first()
     if not user:
         raise NotFoundError("Login not found", error_code="ADMIN_NOT_FOUND")

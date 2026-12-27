@@ -12,6 +12,7 @@ class Admin(Base, TimestampMixin):
     email = Column(String(255), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
     # owner: full access to their restaurant; staff: only the sections in `permissions`.
+    # Platform (console) staff: super_admin, sales, technical — see platform_permissions.py.
     # Legacy "super_admin"/"admin" accounts are treated as owners.
     role = Column(String(50), default="owner", nullable=False)
     permissions = Column(Text, nullable=True)  # comma-separated section keys for staff
@@ -23,6 +24,22 @@ class Admin(Base, TimestampMixin):
     @property
     def is_owner(self) -> bool:
         return self.role in ("owner", "super_admin", "admin")
+
+    @property
+    def is_platform(self) -> bool:
+        from app.core.platform_permissions import PLATFORM_ROLES
+
+        return self.role in PLATFORM_ROLES
+
+    @property
+    def platform_permission_list(self) -> list:
+        from app.core.platform_permissions import PLATFORM_PERMISSIONS
+
+        if self.role == "super_admin":
+            return list(PLATFORM_PERMISSIONS)
+        if not self.is_platform:
+            return []
+        return [p for p in (self.permissions or "").split(",") if p in PLATFORM_PERMISSIONS]
 
     @property
     def permission_list(self) -> list:

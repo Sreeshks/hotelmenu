@@ -3,11 +3,13 @@ export interface Admin {
   name: string;
   email: string;
   /** owner: full access; staff: only `permissions`; super_admin/admin: legacy owners */
-  role: "owner" | "staff" | "super_admin" | "admin";
+  role: "owner" | "staff" | "super_admin" | "admin" | "sales" | "technical";
   is_active: boolean;
   restaurant_id?: number | null;
   restaurant?: { id: number; name: string; slug: string } | null;
   permissions?: string[];
+  /** Console rights for platform staff (super_admin / sales / technical) */
+  platform_permissions?: string[];
   created_at: string;
   updated_at: string;
 }

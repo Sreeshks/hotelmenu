@@ -3,7 +3,7 @@ from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
-ROLE_PATTERN = "^(super_admin|admin|owner|staff)$"
+ROLE_PATTERN = "^(super_admin|admin|owner|staff|sales|technical)$"
 
 
 class AdminBase(BaseModel):
@@ -38,6 +38,7 @@ class AdminResponse(AdminBase):
     restaurant_id: Optional[int] = None
     restaurant: Optional[RestaurantSummary] = None
     permissions: List[str] = Field(default_factory=list, validation_alias="permission_list")
+    platform_permissions: List[str] = Field(default_factory=list, validation_alias="platform_permission_list")
     created_at: datetime
     updated_at: datetime
 

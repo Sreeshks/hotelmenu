@@ -58,6 +58,7 @@ export function permissionForPath(pathname: string): Permission | null {
 
 /** Where to land after login: the first section this member can open */
 export function firstAllowedRoute(admin: Admin | null | undefined): string {
+  if (admin && (admin.role === "sales" || admin.role === "technical")) return "/console";
   const hit = ROUTE_PERMISSIONS.find(([, perm]) => hasPermission(admin, perm));
   return hit ? hit[0] : "/no-access";
 }
